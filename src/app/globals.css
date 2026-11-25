@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens: CITECH blue & white.
+ * `brand` is the primary blue (buttons, links, highlights), `accent` a lighter
+ * sky blue for secondary touches, and `ink` the deep navy from the CITECH
+ * wordmark, used for headings, the footer and dark call-to-action bands.
+ */
+@theme {
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-manrope);
+
+  /* Primary: CITECH blue */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+
+  /* Secondary: sky blue */
+  --color-accent-50: #f0f9ff;
+  --color-accent-100: #e0f2fe;
+  --color-accent-200: #bae6fd;
+  --color-accent-300: #7dd3fc;
+  --color-accent-400: #38bdf8;
+  --color-accent-500: #0ea5e9;
+  --color-accent-600: #0284c7;
+  --color-accent-700: #0369a1;
+  --color-accent-800: #075985;
+  --color-accent-900: #0c4a6e;
+
+  /* Ink: deep navy for text, footer and dark bands */
+  --color-ink-50: #f5f7fb;
+  --color-ink-100: #e7ecf4;
+  --color-ink-200: #cfd8e6;
+  --color-ink-300: #a9b8cf;
+  --color-ink-400: #7d91b0;
+  --color-ink-500: #5c7090;
+  --color-ink-600: #475a78;
+  --color-ink-700: #3a4a63;
+  --color-ink-800: #1b2a45;
+  --color-ink-900: #0f1c33;
+  --color-ink-950: #0a1426;
+
+  /* Pages that still use Tailwind's gray-* / slate-* pick up the same cool navy-tinted greys */
+  --color-gray-50: #f5f7fb;
+  --color-gray-100: #e7ecf4;
+  --color-gray-200: #cfd8e6;
+  --color-gray-300: #a9b8cf;
+  --color-gray-400: #7d91b0;
+  --color-gray-500: #5c7090;
+  --color-gray-600: #475a78;
+  --color-gray-700: #3a4a63;
+  --color-gray-800: #1b2a45;
+  --color-gray-900: #0f1c33;
+  --color-gray-950: #0a1426;
+  --color-slate-50: #f5f7fb;
+  --color-slate-100: #e7ecf4;
+  --color-slate-200: #cfd8e6;
+  --color-slate-300: #a9b8cf;
+  --color-slate-400: #7d91b0;
+  --color-slate-500: #5c7090;
+  --color-slate-600: #475a78;
+  --color-slate-700: #3a4a63;
+  --color-slate-800: #1b2a45;
+  --color-slate-900: #0f1c33;
+  --color-slate-950: #0a1426;
+
+  --shadow-soft: 0 1px 2px rgb(15 28 51 / 0.04), 0 4px 16px rgb(15 28 51 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(15 28 51 / 0.05), 0 12px 32px rgb(15 28 51 / 0.1);
+}
+
+/* Surfaces. `glass-*` keep their names (many pages use them) but are now clean, solid cards. */
+@utility glass-panel {
+  @apply bg-white border border-ink-100 shadow-soft;
+}
+
+@utility glass-card {
+  @apply bg-white border border-ink-100 shadow-soft hover:shadow-lift transition-shadow duration-300;
+}
+
+@utility glass-btn {
+  @apply bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-sm;
+}
+
+/* Small reusable pieces */
+@utility eyebrow {
+  @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-700;
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-700 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+}
+
+@utility btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white px-6 py-3 text-sm font-semibold text-ink-800 transition-all hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+}
+
+/* Base */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink-900);
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 3.5s ease-in-out infinite;
+}
+
+/* A faint notebook grid used behind hero and banner sections */
+.bg-grid-faint {
+  background-image:
+    linear-gradient(to right, rgb(30 64 175 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(30 64 175 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Education symbols drifting behind hero / banner sections (see EducationBackdrop) */
+@keyframes edu-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(6px, -12px, 0) rotate(6deg);
+  }
+  66% {
+    transform: translate3d(-5px, -6px, 0) rotate(-4deg);
+  }
+}
+
+.edu-drift {
+  animation: edu-drift 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edu-drift {
+    animation: none;
+  }
+}
