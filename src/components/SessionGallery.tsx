@@ -20,7 +20,7 @@ const sessionImages: Slide[] = [
     { title: 'Hands-on workshops', text: 'Practise skills in small, guided groups', icon: PenLine, gradient: 'from-accent-500 to-brand-700' },
     { title: 'Live online classes', text: 'Join from anywhere, watch the recording later', icon: MonitorPlay, gradient: 'from-brand-500 to-ink-800' },
     { title: 'Study groups', text: 'Learn together and keep each other on track', icon: Users, gradient: 'from-ink-700 to-brand-600' },
-    { title: 'Mock exams', text: 'Real exam conditions, detailed feedback', icon: BookOpenCheck, gradient: 'from-brand-700 to-accent-600' },
+    { title: 'Practice questions', text: 'Instant feedback and explanations', icon: BookOpenCheck, gradient: 'from-brand-700 to-accent-600' },
 ];
 
 export function SessionGallery() {

@@ -15,7 +15,7 @@ export const testimonials: Testimonial[] = [
         id: '1',
         name: 'Nimal R.',
         role: 'Certification course learner',
-        content: `The course was well structured from the first week. The recordings and practice questions in the LMS meant I could revise at my own pace, and the mock exam showed me exactly where I needed to improve.`,
+        content: `The course was well structured from the first week. The recordings and practice questions in the LMS meant I could revise at my own pace, and the practice questions showed me exactly where I needed to improve.`,
         rating: 5,
     },
     {
@@ -35,8 +35,8 @@ export const testimonials: Testimonial[] = [
     {
         id: '4',
         name: 'Kevin D.',
-        role: 'Mock exam candidate',
-        content: `The mock exam felt very close to the real thing. The detailed review afterwards helped me fix my weak areas before exam day.`,
+        role: 'Workshop participant',
+        content: `The workshop was practical and focused. The follow-up materials helped me fix my weak areas before exam day.`,
         rating: 5,
     },
     {

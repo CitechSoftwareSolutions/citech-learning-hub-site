@@ -6,9 +6,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GlassCard } from "@/components/GlassCard";
 import { SessionLinkNotice } from "@/components/SessionLinkNotice";
-import { formatWorkshopDate, formatWorkshopTime, formatFee, WorkshopBooking, verifyBooking } from "@/lib/workshops";
+import { formatWorkshopDate, formatWorkshopTime, formatFee, WorkshopBooking, getBooking } from "@/lib/workshops";
+import { SITE } from "@/lib/site";
 
-/** Where the payment gateway sends the candidate back after paying */
+/** The confirmed booking: seat, date, venue and the LMS login */
 function ResultContent() {
   const reference = useSearchParams().get("ref");
   const [booking, setBooking] = useState<WorkshopBooking | null>(null);
@@ -16,18 +17,14 @@ function ResultContent() {
 
   useEffect(() => {
     if (!reference) return;
-    verifyBooking(reference).then(setBooking, (err: Error) => setError(err.message));
+    getBooking(reference).then(setBooking, (err: Error) => setError(err.message));
   }, [reference]);
 
   return (
     <GlassCard className="p-8 text-center">
-      {!booking && !error && <p>Verifying your payment...</p>}
+      {!booking && !error && <p>Loading your booking...</p>}
 
-      {error && (
-        <p className="text-red-700">
-          {error} If you were charged, please contact support with your booking reference{reference ? ` (${reference.slice(0, 8)})` : ""}.
-        </p>
-      )}
+      {error && <p className="text-red-700">{error}</p>}
 
       {booking?.status === "PAID" && (
         <>
@@ -55,11 +52,20 @@ function ResultContent() {
                 </div>
               </>
             )}
-            <div className="flex justify-between">
-              <span className="text-gray-600">Amount paid</span>
-              <span className="font-semibold">{formatFee(booking.amount, booking.currencyCode)}</span>
-            </div>
+            {booking.amount > 0 && (
+              <div className="flex justify-between">
+                <span className="text-gray-600">Amount paid</span>
+                <span className="font-semibold">{formatFee(booking.amount, booking.currencyCode)}</span>
+              </div>
+            )}
           </div>
+          <p className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left text-sm text-slate-700">
+            We have emailed your <strong>CITECH LMS</strong> login. Sign in to see your workshop, join it when it starts,
+            and explore our courses.{" "}
+            <a href={SITE.lmsUrl} className="font-semibold text-brand-700 hover:underline">
+              Open the LMS
+            </a>
+          </p>
           {booking.workshop?.isOnline && (
             <SessionLinkNotice kind="workshop" reference={booking.reference} email={booking.email} />
           )}
@@ -71,12 +77,10 @@ function ResultContent() {
 
       {booking && booking.status !== "PAID" && (
         <>
-          <h1 className="text-2xl font-bold text-red-700 mb-2">Payment Not Completed</h1>
-          <p className="text-gray-600 mb-4">
-            We couldn&apos;t confirm your payment. No charge may have been made.
-          </p>
+          <h1 className="text-2xl font-bold text-slate-900 mb-2">Not confirmed yet</h1>
+          <p className="text-gray-600 mb-4">Your seat is confirmed once your bank slip is approved.</p>
           <Link href={`/workshops/booking?ref=${booking.reference}`} className="glass-btn inline-block px-4 py-2 rounded-md">
-            Try Again
+            Pay or upload your slip
           </Link>
         </>
       )}

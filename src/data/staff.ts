@@ -31,7 +31,7 @@ export const staff: StaffMember[] = [
         role: "Course Coordinator & Tutor",
         working: "Learning Support, CITECH Academy",
         qualification: "BA, PGDip (Education)",
-        bio: "Jordan coordinates our workshops and mock exams and runs small-group tutorials. Jordan's goal is to make sure every learner knows what to focus on next and has the support to get there.",
+        bio: "Jordan coordinates our workshops and runs small-group tutorials. Jordan's goal is to make sure every learner knows what to focus on next and has the support to get there.",
         image: "bg-gradient-to-br from-accent-500 to-brand-700",
         email: "info@citech.example",
     },

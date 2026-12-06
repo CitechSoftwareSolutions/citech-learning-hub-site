@@ -127,10 +127,10 @@ export default async function DashboardPage() {
                     </>
                   ) : (
                     <Link
-                      href={course.acceptsOnlinePayment ? `/register?id=${encodeURIComponent(course.id)}` : `/courses/${course.id}`}
+                      href={course.canRegister ? `/register?id=${encodeURIComponent(course.id)}` : `/courses/${course.id}`}
                       className="text-center py-2.5 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-500 transition-colors"
                     >
-                      {course.acceptsOnlinePayment ? "Register for This Course" : "View Course"}
+                      {course.canRegister ? "Register for This Course" : "View Course"}
                     </Link>
                   )}
                 </GlassCard>

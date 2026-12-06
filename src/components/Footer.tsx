@@ -7,7 +7,6 @@ import { SITE } from "@/lib/site";
 const quickLinks = [
     { href: "/", label: "Home" },
     { href: "/courses", label: "Courses" },
-    { href: "/exams", label: "Mock Exams" },
     { href: "/workshops", label: "Workshops" },
     { href: "/testimonials", label: "Success Stories" },
     { href: "/staff", label: "Faculty" },
@@ -15,7 +14,6 @@ const quickLinks = [
 ];
 
 const studentLinks = [
-    { href: "/signup", label: "Create a free account" },
     { href: "/login", label: "Student login" },
     { href: "/dashboard", label: "My dashboard" },
     { href: SITE.lmsUrl, label: "LMS Portal" },
@@ -36,7 +34,7 @@ export function Footer() {
                             </span>
                         </Link>
                         <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-300">
-                            CITECH Academy offers structured courses, live workshops and mock exams, backed by a
+                            CITECH Academy offers structured courses and live workshops, backed by a
                             learning portal that keeps every lesson in one place.
                         </p>
                     </div>

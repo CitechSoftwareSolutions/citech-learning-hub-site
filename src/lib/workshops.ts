@@ -1,6 +1,6 @@
 /**
  * Workshops come from the CITECH LMS backend: admins create them in the LMS and
- * candidates book a numbered seat here. Booking, payment (Commercial Bank MPGS)
+ * candidates book a numbered seat here. Booking, payment (bank transfer and slip)
  * and the confirmation email are all handled by the backend; this site only
  * shows the workshops and walks the candidate through the steps.
  *
@@ -9,7 +9,6 @@
  * reads live in workshops.server.ts.
  */
 
-import { showGatewayPaymentPage } from "@/lib/gatewayCheckout";
 
 /** The venue's time zone, used for every date and time shown */
 const WORKSHOP_TIMEZONE = "Asia/Colombo";
@@ -30,6 +29,8 @@ export interface Workshop {
   isFeatured?: boolean;
   /** Held online: guests join through a personal link in their confirmation email */
   isOnline?: boolean;
+  /** Held in the CITECH live classroom; guests join on their personal session page */
+  liveRoom?: boolean;
   /** Backend path (no origin) of the poster image, or null */
   posterUrl: string | null;
 }
@@ -49,6 +50,8 @@ export interface WorkshopBooking {
   paidAt: string | null;
   /** The guest has a personal session link (the link itself is only ever emailed) */
   hasPass?: boolean;
+  /** The latest bank slip sent for it, if any */
+  slip?: { status: "PENDING" | "APPROVED" | "REJECTED"; uploadedAt: string; reviewNote: string | null } | null;
   workshop?: Workshop;
 }
 
@@ -57,12 +60,6 @@ export interface BookingForm {
   lastName: string;
   email: string;
   phone: string;
-}
-
-export interface CheckoutSession {
-  sessionId: string;
-  checkoutScriptUrl: string;
-  booking: WorkshopBooking;
 }
 
 export class WorkshopApiError extends Error {
@@ -101,19 +98,6 @@ export function getBooking(reference: string): Promise<WorkshopBooking> {
   return request<WorkshopBooking>(`/public/workshop-bookings/${encodeURIComponent(reference)}`);
 }
 
-export function startCheckout(reference: string, returnUrl: string): Promise<CheckoutSession> {
-  return request<CheckoutSession>(`/public/workshop-bookings/${encodeURIComponent(reference)}/checkout`, {
-    method: "POST",
-    body: JSON.stringify({ returnUrl }),
-  });
-}
-
-export function verifyBooking(reference: string): Promise<WorkshopBooking> {
-  return request<WorkshopBooking>(`/public/workshop-bookings/${encodeURIComponent(reference)}/verify`, {
-    method: "POST",
-  });
-}
-
 // ── Display ───────────────────────────────────────────────────────────────
 
 export function formatWorkshopDate(iso: string): string {
@@ -133,10 +117,4 @@ export function formatWorkshopTime(iso: string): string {
 export function formatFee(amount: number, currencyCode: string): string {
   if (amount === 0) return "Free";
   return `${currencyCode} ${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-/** Start payment for a booking and hand over to the bank's payment page */
-export async function payForBooking(reference: string): Promise<void> {
-  const checkout = await startCheckout(reference, `${window.location.origin}/workshops/booking/result`);
-  await showGatewayPaymentPage(checkout.checkoutScriptUrl, checkout.sessionId);
 }

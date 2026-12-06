@@ -6,7 +6,7 @@ import { EducationBackdrop } from "@/components/EducationBackdrop";
 
 const perks = [
     { icon: PlayCircle, text: "Watch free preview videos from every course" },
-    { icon: BookOpen, text: "Register for courses and mock exams in minutes" },
+    { icon: BookOpen, text: "Register for courses and workshops in minutes" },
     { icon: LayoutDashboard, text: "Keep your enrolled courses in one dashboard" },
 ];
 
@@ -35,7 +35,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
                         Your learning journey starts here
                     </h2>
                     <p className="mt-4 leading-relaxed text-ink-200">
-                        Join CITECH Academy for structured courses, live workshops, mock exams and guided practice.
+                        Join CITECH Academy for structured courses, live workshops and guided practice.
                     </p>
                     <ul className="mt-10 space-y-5">
                         {perks.map((perk) => (

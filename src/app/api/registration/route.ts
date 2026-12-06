@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
     body: {
       courseId: body.courseId,
       feeKey: body.feeKey,
+      paymentType: body.paymentType,
       firstName: body.firstName,
       lastName: body.lastName,
       email: body.email,

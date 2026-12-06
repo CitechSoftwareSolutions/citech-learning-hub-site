@@ -5,7 +5,6 @@ import type { Course } from "@/data/courses";
 import { OfferCountdown } from "@/components/OfferCountdown";
 import { UIDatePicker } from "@/components/common/UIDatePicker";
 import { UISelect } from "@/components/common/UISelect";
-import Image from "next/image";
 import { ALL_COUNTRIES } from "@/data/countries";
 import {
   User,
@@ -151,16 +150,41 @@ export function RegisterForm({ courseItem }: Props) {
     setAmountLabel(opt.fee);
   }
 
-  // The course's own currency (online payment is only offered when it is the gateway's currency)
+  // The course's own currency
   const currency = courseItem?.currencyCode || process.env.NEXT_PUBLIC_CURRENCY || "LKR";
   const amountDisplay = useMemo(() => {
-    return amount > 0 ? `${currency} ${amount.toLocaleString()}` : amountLabel || "0";
+    return amount > 0 ? `${currency} ${amount.toLocaleString("en-US")}` : amountLabel || "0";
   }, [amount, amountLabel, currency]);
 
   // The usual price, shown struck through while a limited-time offer lowers the chosen option
   const selectedFee = courseItem?.fees.find((f) => f.key === selectedFeeKey);
   const originalDisplay =
     selectedFee?.originalDisplay && selectedFee.amount === amount ? selectedFee.originalDisplay : null;
+
+  // How the fee is paid. An offer marked "full payment only" lowers only the full fee; installment
+  // plans pay the usual price, split like the server does (whole rupees, remainder on the last part).
+  const [paymentType, setPaymentType] = useState<string>("FULL_PAYMENT");
+  const paymentTypes = courseItem?.paymentTypes?.length ? courseItem.paymentTypes : ["FULL_PAYMENT"];
+  const planOptions = useMemo(() => {
+    const full = selectedFee?.amount ?? amount;
+    const usual =
+      courseItem?.offer?.fullPaymentOnly !== false ? selectedFee?.originalAmount ?? selectedFee?.amount ?? amount : full;
+    const split = (total: number, n: number) => {
+      const cents = Math.round(total * 100);
+      const unit = cents % 100 === 0 ? 100 : 1;
+      const each = Math.floor(cents / n / unit) * unit;
+      return Array.from({ length: n }, (_, i) => (i === n - 1 ? cents - each * (n - 1) : each) / 100);
+    };
+    const months = Math.max(2, Math.ceil((courseItem?.durationWeeks || 4) / 4));
+    const all = [
+      { type: "FULL_PAYMENT", label: "Pay in full", total: full, parts: [full] },
+      { type: "TWO_INSTALLMENTS", label: "2 installments", total: usual, parts: split(usual, 2) },
+      { type: "MONTHLY", label: `Monthly (${months} payments)`, total: usual, parts: split(usual, months) },
+    ];
+    return all.filter((o) => paymentTypes.includes(o.type));
+  }, [selectedFee, amount, courseItem, paymentTypes]);
+  const chosenPlan = planOptions.find((o) => o.type === paymentType) ?? planOptions[0];
+  const money = (n: number) => `${currency} ${n.toLocaleString("en-US")}`;
 
   function computeErrors() {
     const e: { [k: string]: string } = {};
@@ -306,6 +330,7 @@ export function RegisterForm({ courseItem }: Props) {
           amount,
           mode: selectedMode,
           feeKey: selectedFeeKey,
+          paymentType: chosenPlan?.type ?? "FULL_PAYMENT",
           sendPayLater: true,
         };
 
@@ -384,6 +409,7 @@ export function RegisterForm({ courseItem }: Props) {
         amount,
         mode: selectedMode,
         feeKey: selectedFeeKey,
+        paymentType: chosenPlan?.type ?? "FULL_PAYMENT",
         sendPayLater: false, // Already sent at Step 2
       };
 
@@ -937,7 +963,7 @@ export function RegisterForm({ courseItem }: Props) {
                     Tuition Fee Breakdown & Payment
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Review your order summary and proceed to secure card payment
+                    Review your fee; you pay by bank transfer on the next page
                   </p>
                 </div>
               </div>
@@ -981,11 +1007,52 @@ export function RegisterForm({ courseItem }: Props) {
                 </div>
               </div>
 
+              {/* How to pay: full fee or an installment plan */}
+              {planOptions.length > 1 && (
+                <fieldset className="space-y-2">
+                  <legend className="text-xs font-bold text-slate-800 mb-2">How would you like to pay?</legend>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {planOptions.map((o) => {
+                      const on = chosenPlan?.type === o.type;
+                      return (
+                        <button
+                          key={o.type}
+                          type="button"
+                          onClick={() => setPaymentType(o.type)}
+                          aria-pressed={on}
+                          className={`text-left rounded-xl border-2 p-3 transition-colors ${
+                            on ? "border-brand-500 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-300"
+                          }`}
+                        >
+                          <span className="block text-xs font-bold text-slate-900">{o.label}</span>
+                          <span className="block text-lg font-black text-brand-700 mt-0.5">{money(o.parts[0])}</span>
+                          <span className="block text-[11px] text-slate-500">
+                            {o.parts.length === 1
+                              ? "One payment"
+                              : `now, then ${o.parts.length - 1} × ${money(o.parts[o.parts.length - 1])} every 30 days`}
+                          </span>
+                          {o.parts.length > 1 && <span className="block text-[11px] text-slate-500">Total {money(o.total)}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {courseItem?.offer?.fullPaymentOnly !== false && courseItem?.offer && (
+                    <p className="text-[11px] text-slate-500">
+                      The {courseItem.offer.label || "offer"} price is for paying the full fee at once. Installment plans use the
+                      standard fee.
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-500">
+                    If an installment is not paid by its due date, access to the course is paused until it is paid.
+                  </p>
+                </fieldset>
+              )}
+
               {/* Price Details Breakdown */}
               <div className="p-5 rounded-2xl border-2 border-brand-500/30 bg-brand-50/30 space-y-3.5">
                 <div className="flex items-center justify-between text-xs text-slate-700">
-                  <span>Course Tuition Fee</span>
-                  <span className="font-bold text-slate-900">{amountDisplay}</span>
+                  <span>Course Tuition Fee{chosenPlan && chosenPlan.parts.length > 1 ? ` (${chosenPlan.label})` : ""}</span>
+                  <span className="font-bold text-slate-900">{chosenPlan ? money(chosenPlan.total) : amountDisplay}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs text-slate-700">
                   <span>CITECH LMS Student Portal Provisioning</span>
@@ -998,11 +1065,11 @@ export function RegisterForm({ courseItem }: Props) {
 
                 <div className="pt-3 border-t border-brand-200/60 flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-slate-800 block">Total Tuition Payable Now</span>
-                    <span className="text-[11px] text-slate-500">Processed securely in Sri Lankan Rupees</span>
+                    <span className="text-xs font-bold text-slate-800 block">Payable Now</span>
+                    <span className="text-[11px] text-slate-500">By bank transfer, on the next page</span>
                   </div>
                   <div className="text-2xl font-black text-brand-700">
-                    {amountDisplay}
+                    {chosenPlan ? money(chosenPlan.parts[0]) : amountDisplay}
                   </div>
                 </div>
               </div>
@@ -1013,20 +1080,13 @@ export function RegisterForm({ courseItem }: Props) {
                 </p>
               )}
 
-              {/* Payment Processing Notice & Trust */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-3">
-                <div className="flex items-center gap-2 text-xs text-slate-700">
-                  <ShieldCheck className="w-4 h-4 text-brand-600 shrink-0" />
-                  <span>
-                    Processed securely via <strong>Mastercard Payment Gateway Services (MPGS)</strong> by <strong>Commercial Bank of Ceylon</strong> with 256-bit SSL encryption.
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-slate-200/60">
-                  <span className="text-xs text-slate-400 font-medium">Supported Payment Methods:</span>
-                  <Image src="/images/combanklogo2.png" alt="Commercial Bank" width={130} height={22} className="object-contain" />
-                  <Image src="/images/visalogo.png" alt="Visa" width={60} height={18} className="object-contain" />
-                  <Image src="/images/mastercardlogo.png" alt="Mastercard" width={60} height={18} className="object-contain" />
-                </div>
+              {/* How payment works */}
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2 text-xs text-slate-700">
+                <ShieldCheck className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
+                <span>
+                  Payment is by <strong>bank transfer</strong>. On the next page you will see our bank details and can upload
+                  your bank slip. Your LMS access is set up as soon as the slip is approved.
+                </span>
               </div>
             </div>
           </div>

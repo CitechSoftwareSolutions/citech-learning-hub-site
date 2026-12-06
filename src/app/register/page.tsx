@@ -25,13 +25,12 @@ async function resolveCourse(id: string): Promise<Resolved> {
     }
     const course = lookup.course;
     if (course.isFree) redirect(`/courses/${course.id}`);
-    if (!course.acceptsOnlinePayment) {
+    if (!course.canRegister) {
       return { notice: "Online payment isn't available for this course yet. Please contact us to enroll." };
     }
     return { course };
   }
 
-  // Mock exams are booked on their own pages (/exams)
   return { course: null };
 }
 

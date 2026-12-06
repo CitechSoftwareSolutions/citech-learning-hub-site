@@ -4,10 +4,10 @@ import { CalendarDays, Clock, MapPin, Armchair, Video, ShieldCheck, CheckCircle2
 import { Footer } from "@/components/Footer";
 import { PassBrandBar } from "@/components/PassBrandBar";
 import { PassNotice } from "@/components/PassNotice";
-import { ExamCard } from "@/components/exam/ExamCard";
 import { PageHeader, SectionHeading } from "@/components/PageHeader";
 import { CourseCard } from "@/components/CourseCard";
 import { PassCountdown } from "@/components/PassCountdown";
+import { GuestClassroom } from "@/components/live/GuestClassroom";
 import { getPass, formatSessionDate, formatSessionTime, KIND_LABEL, type EventPass } from "@/lib/eventPass";
 import { listCourses } from "@/lib/citech";
 import { lmsOrigin } from "@/lib/lms";
@@ -28,10 +28,10 @@ interface PageProps {
 function StateCard({ pass, token }: { pass: EventPass; token: string }) {
     const noun = KIND_LABEL[pass.kind];
 
-    if (pass.state === "LIVE" && !pass.joinUrl) {
-        // An online exam with no live session to join: the exam is the whole thing
-        return pass.exam ? <ExamCard token={token} exam={pass.exam} /> : null;
+    if (pass.state === "LIVE" && pass.liveRoom) {
+        return <GuestClassroom token={token} noun={noun} />;
     }
+
 
     if (pass.state === "LIVE" && pass.joinUrl) {
         return (
@@ -53,7 +53,6 @@ function StateCard({ pass, token }: { pass: EventPass; token: string }) {
                     Join the {noun}
                 </a>
             </div>
-            {pass.exam && <ExamCard token={token} exam={pass.exam} />}
             </div>
         );
     }
@@ -80,7 +79,6 @@ function StateCard({ pass, token }: { pass: EventPass; token: string }) {
                     </div>
                 )}
             </div>
-            {pass.exam && <ExamCard token={token} exam={pass.exam} />}
             </div>
         );
     }

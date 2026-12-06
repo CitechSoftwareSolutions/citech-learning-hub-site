@@ -44,7 +44,7 @@ export default function ContactPage() {
                 <PageHeader
                     eyebrow="Contact"
                     title="Get in touch"
-                    description="Reach our admissions office with any question about courses, mock exams or registration."
+                    description="Reach our admissions office with any question about courses, workshops or registration."
                 />
                 <div className="container mx-auto px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
                     <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">

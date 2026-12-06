@@ -32,6 +32,11 @@ export interface CourseOffer {
     label: string | null;
     /** ISO time when the offer stops; payment must be started before then */
     endsAt: string;
+    /** EARLY_BIRD runs until its end date; SEAT_LIMITED also stops when its seats are taken */
+    offerType: "EARLY_BIRD" | "SEAT_LIMITED";
+    seatsLeft: number | null;
+    /** The offer price is for paying the full fee at once; installment plans pay the usual price */
+    fullPaymentOnly: boolean;
 }
 
 export interface Course {
@@ -51,8 +56,11 @@ export interface Course {
     offer: CourseOffer | null;
     currencyCode: string | null;
     fees: CourseFee[];
-    /** Paid, priced, and in the payment gateway's currency */
-    acceptsOnlinePayment: boolean;
+    /** Paid and priced: open for registration (paid by bank transfer) */
+    canRegister: boolean;
+    durationWeeks: number;
+    /** How the fee can be paid: FULL_PAYMENT always, TWO_INSTALLMENTS and MONTHLY when offered */
+    paymentTypes: string[];
     curriculum: string[];
     targetAudience: string[];
     mode: string[];

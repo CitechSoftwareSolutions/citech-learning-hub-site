@@ -15,7 +15,6 @@ const LMS_URL = SITE.lmsUrl;
 const navLinks = [
     { href: "/", label: "Home" },
     { href: "/courses", label: "Courses" },
-    { href: "/exams", label: "Mock Exams" },
     { href: "/workshops", label: "Workshops" },
     { href: "/testimonials", label: "Success Stories" },
     { href: "/staff", label: "Faculty" },
@@ -47,7 +46,7 @@ export function Navbar() {
             {/* Contact strip */}
             <div className="hidden bg-ink-900 text-ink-200 lg:block">
                 <div className="container mx-auto flex h-9 items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
-                    <p className="text-ink-300">Courses, workshops and mock exams for every learner</p>
+                    <p className="text-ink-300">Courses and workshops for every learner</p>
                     <div className="flex items-center gap-6">
                         <a href={`tel:${SITE.contactPhone.replace(/\s/g, "")}`} className="flex items-center gap-1.5 hover:text-white transition-colors">
                             <Phone className="h-3 w-3 text-brand-300" aria-hidden="true" />
@@ -173,12 +172,6 @@ export function Navbar() {
                                     >
                                         Log in
                                     </Link>
-                                    <Link
-                                        href="/signup"
-                                        className="whitespace-nowrap rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
-                                    >
-                                        Sign up free
-                                    </Link>
                                 </div>
                             )}
                         </div>
@@ -267,20 +260,13 @@ export function Navbar() {
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-2 gap-2">
+                                    <div className="grid grid-cols-1 gap-2">
                                         <Link
                                             href="/login"
                                             onClick={() => setIsOpen(false)}
                                             className="rounded-xl border border-ink-200 px-4 py-3 text-center text-sm font-semibold text-ink-800 hover:bg-ink-50"
                                         >
                                             Log in
-                                        </Link>
-                                        <Link
-                                            href="/signup"
-                                            onClick={() => setIsOpen(false)}
-                                            className="rounded-xl bg-brand-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700"
-                                        >
-                                            Sign up free
                                         </Link>
                                     </div>
                                 )}

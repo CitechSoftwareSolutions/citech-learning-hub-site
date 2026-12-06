@@ -1,10 +1,9 @@
-// Featured items for the home page slideshow: workshops and mock exams an admin
+// Featured items for the home page slideshow: workshops an admin
 // has featured in the LMS, and featured courses. Each needs an image to be shown.
 // Never throws: a slow or unreachable backend just means no featured slides.
 
 import type { PosterSlide } from "@/components/PosterSlideshow";
 import { listCourses } from "@/lib/citech";
-import { getMockExams, posterSrc as examPoster } from "@/lib/mockExams.server";
 import { getWorkshops, posterSrc as workshopPoster } from "@/lib/workshops.server";
 
 const MAX_FEATURED = 4;
@@ -28,9 +27,8 @@ async function orElse<T>(promise: Promise<T>, fallback: T): Promise<T> {
 }
 
 export async function getFeaturedSlides(): Promise<PosterSlide[]> {
-    const [workshops, exams, courses] = await Promise.all([
+    const [workshops, courses] = await Promise.all([
         orElse(getWorkshops(), []),
-        orElse(getMockExams(), []),
         orElse(listCourses(), null),
     ]);
 
@@ -48,17 +46,6 @@ export async function getFeaturedSlides(): Promise<PosterSlide[]> {
         });
     }
 
-    for (const e of exams) {
-        const src = examPoster(e);
-        if (!e.isFeatured || !src) continue;
-        slides.push({
-            src,
-            alt: `Featured mock exam: ${e.title}`,
-            href: e.isBookable ? `/exams/${e.mockExamId}/register` : "/exams",
-            badge: "Featured mock exam",
-            unoptimized: true,
-        });
-    }
 
     for (const c of courses ?? []) {
         if (!c.isFeatured || !c.coverImageUrl) continue;

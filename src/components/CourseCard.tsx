@@ -110,7 +110,7 @@ export function CourseCard({ course }: CourseCardProps) {
                         >
                             Details <ArrowRight className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                         </Link>
-                        {course.acceptsOnlinePayment && (
+                        {course.canRegister && (
                             <Link
                                 href={`/register?id=${encodeURIComponent(course.id)}`}
                                 className={cn(

@@ -45,7 +45,8 @@ export function OfferCountdown({ endsAt, className, variant = "pill" }: OfferCou
 
     const left = now === null ? null : remaining(endsAt, now);
     const ended = now !== null && left === null;
-    const endsOn = new Date(endsAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    // A fixed language and time zone, so the server and the browser render the same text
+    const endsOn = new Date(endsAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" });
 
     const text = ended ? "Offer ended" : left ? `Ends in ${left}` : "Limited time";
 

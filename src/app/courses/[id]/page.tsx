@@ -6,7 +6,6 @@ import { GlassCard } from "@/components/GlassCard";
 import { Clock, GraduationCap, ArrowLeft, CheckCircle, Download, Video, Gift, ExternalLink, Star, Flame } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import Image from "next/image";
 import { RegisterButton } from "@/components/RegisterButton";
 import { OfferCountdown } from "@/components/OfferCountdown";
 import { CourseCoverImage } from "@/components/CourseCoverImage";
@@ -256,7 +255,7 @@ export default async function CoursePage({ params }: PageProps) {
                                             Join for Free <ExternalLink className="h-4 w-4" />
                                         </a>
                                     )
-                                ) : course.acceptsOnlinePayment ? (
+                                ) : course.canRegister ? (
                                     <RegisterButton
                                         courseId={course.id}
                                         requiresAccount={course.requiresAccount}
@@ -286,16 +285,6 @@ export default async function CoursePage({ params }: PageProps) {
                                     </div>
                                 )}
 
-                                {course.acceptsOnlinePayment && (
-                                    <div className="pt-6 mt-6 border-t border-gray-200 text-center">
-                                        <p className="text-xs text-gray-500 font-medium mb-3">We&apos;re powered with</p>
-                                        <div className="flex items-center justify-center gap-4 flex-wrap">
-                                            <Image src="/images/combanklogo2.png" alt="Commercial Bank" width={110} height={28} className="object-contain" />
-                                            <Image src="/images/visalogo.png" alt="Visa" width={48} height={28} className="object-contain" />
-                                            <Image src="/images/mastercardlogo.png" alt="Mastercard" width={48} height={28} className="object-contain" />
-                                        </div>
-                                    </div>
-                                )}
                             </GlassCard>
                         </div>
                     </div>

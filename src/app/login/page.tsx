@@ -99,10 +99,15 @@ function LoginForm() {
                 </form>
 
                 <p className="text-center text-sm text-gray-600 mt-6">
-                    Don&apos;t have an account?{" "}
-                    <Link href="/signup" className="text-brand-700 font-semibold hover:underline">
-                        Sign up
+                    New here? Register for a{" "}
+                    <Link href="/courses" className="text-brand-700 font-semibold hover:underline">
+                        course
+                    </Link>{" "}
+                    or{" "}
+                    <Link href="/workshops" className="text-brand-700 font-semibold hover:underline">
+                        workshop
                     </Link>
+                    : your LMS login is emailed to you.
                 </p>
             </GlassCard>
         </div>

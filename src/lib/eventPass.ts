@@ -30,6 +30,8 @@ export interface EventPass {
     joinUrl: string | null;
     /** Whether the session has a link to join at all */
     hasJoinLink?: boolean;
+    /** Held in the CITECH live classroom: joined on this page */
+    liveRoom?: boolean;
     exam?: ExamInfo;
 }
 
@@ -97,93 +99,3 @@ export const KIND_LABEL: Record<EventPass["kind"], string> = {
     workshop: "workshop",
     mock_exam: "mock exam",
 };
-
-// ── Taking the exam (called from the browser through this site's /api/lms proxy) ──
-
-export interface ExamQuestion {
-    questionId: number;
-    order: number;
-    questionText: string;
-    questionType: string;
-    marks: number;
-    options: { optionId: number; optionText: string }[];
-}
-
-export interface ExamSession {
-    serverNow: string;
-    sitting: ExamSittingInfo;
-    durationMins: number | null;
-    questions: ExamQuestion[];
-    /** Answers already saved: question id -> option id */
-    answers: Record<string, number>;
-}
-
-export interface ReviewOption {
-    option_id: number;
-    option_text: string;
-    is_correct: boolean;
-    is_selected: boolean;
-    explanation: string | null;
-}
-
-export interface ReviewQuestion {
-    question_id: number;
-    question_order: number;
-    question_text: string;
-    question_type: string;
-    marks: number;
-    explanation: string | null;
-    status: "correct" | "incorrect" | "unanswered";
-    selected_option_id: number | null;
-    options: ReviewOption[];
-}
-
-export interface ExamReviewData {
-    summary: { total: number; correct: number; incorrect: number; unanswered: number };
-    questions: ReviewQuestion[];
-}
-
-export interface ExamResult {
-    status: "SUBMITTED";
-    submittedAt: string;
-    score: number;
-    totalMarks: number;
-    percentage: number;
-    passMarkPercent: number | null;
-    passed: boolean | null;
-    /** Null when the exam does not show answers afterwards */
-    review: ExamReviewData | null;
-}
-
-export class ExamApiError extends Error {
-    constructor(message: string, public status: number) {
-        super(message);
-    }
-}
-
-async function examCall<T>(token: string, path: string, body?: unknown): Promise<T> {
-    let res: Response;
-    try {
-        res = await fetch(`/api/lms/public/event-pass/${encodeURIComponent(token)}${path}`, {
-            method: body === undefined && path.endsWith("/result") ? "GET" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: body === undefined ? undefined : JSON.stringify(body),
-            cache: "no-store",
-        });
-    } catch {
-        throw new ExamApiError("We could not reach the server. Please check your connection.", 0);
-    }
-    const json = await res.json().catch(() => null);
-    if (!res.ok || !json || json.success === false) {
-        throw new ExamApiError(json?.message || "Something went wrong. Please try again.", res.status);
-    }
-    return json.data as T;
-}
-
-/** Start the exam, or carry on with a sitting in progress */
-export const startExam = (token: string) => examCall<ExamSession>(token, "/exam/start", {});
-/** Save one answer; null clears it */
-export const saveExamAnswer = (token: string, questionId: number, selectedOptionId: number | null) =>
-    examCall<{ saved: true }>(token, "/exam/answer", { questionId, selectedOptionId });
-export const submitExam = (token: string) => examCall<ExamResult>(token, "/exam/submit", {});
-export const getExamResult = (token: string) => examCall<ExamResult>(token, "/exam/result");

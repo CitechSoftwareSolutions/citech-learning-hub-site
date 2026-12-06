@@ -25,7 +25,7 @@ export async function sendWelcomeEmail(user: {
         <p>Thank you for creating a student account with CITECH Academy.</p>
         <p>You now have access to your student dashboard, where you can:</p>
         <ul>
-          <li>Browse all our courses, workshops and mock exams</li>
+          <li>Browse all our courses and workshops</li>
           <li>Watch <strong>3 free preview videos</strong> for each course before enrolling</li>
           <li>Register and pay securely once you're ready to start</li>
         </ul>

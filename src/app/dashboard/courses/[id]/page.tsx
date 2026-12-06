@@ -48,7 +48,7 @@ export default async function CourseVideosPage({ params }: PageProps) {
   return (
     <CourseVideoPlayer
       course={{ id, title, freeVideos: content?.freeVideos ?? [] }}
-      registerHref={course?.acceptsOnlinePayment ? `/register?id=${encodeURIComponent(id)}` : `/courses/${id}`}
+      registerHref={course?.canRegister ? `/register?id=${encodeURIComponent(id)}` : `/courses/${id}`}
       initialWatchedIds={watchedVideoIds}
       trialExpiresAt={trialExpiresAt ? trialExpiresAt.toISOString() : null}
       isTrialExpired={isTrialExpired}

@@ -41,7 +41,7 @@ export default async function MyCoursesPage() {
                   {reg.course}
                 </h3>
                 <p className="text-sm text-gray-500 mb-4">
-                  Enrolled {reg.paidAt ? new Date(reg.paidAt).toLocaleDateString() : ""}
+                  Enrolled {reg.paidAt ? new Date(reg.paidAt).toLocaleDateString("en-GB", { timeZone: "Asia/Colombo" }) : ""}
                 </p>
 
                 {reg.courseId && content?.fullVideos && content.fullVideos.length > 0 && (

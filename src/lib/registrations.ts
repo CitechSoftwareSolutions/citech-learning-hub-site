@@ -20,9 +20,14 @@ export interface BackendRegistration {
   phone: string | null;
   amount: number;
   currencyCode: string;
-  orderId: string | null;
   paidAt: string | null;
   createdAt: string;
+  slip: { status: "PENDING" | "APPROVED" | "REJECTED"; uploadedAt: string; reviewNote: string | null } | null;
+  paymentType?: "FULL_PAYMENT" | "TWO_INSTALLMENTS" | "MONTHLY";
+  paymentPlanName?: string;
+  /** Due now: the whole fee, or the first installment */
+  amountDueNow?: number;
+  installments?: { installmentNo: number; amount: number; dueAfterDays: number }[];
   newAccount: boolean;
   lmsLoginUrl: string;
 }
@@ -40,8 +45,12 @@ export interface Registration {
   amount: number;
   currencyCode: string;
   status: "pending" | "paid" | "failed";
-  orderId: string | null;
   paidAt: string | null;
+  slip: BackendRegistration["slip"];
+  paymentType: NonNullable<BackendRegistration["paymentType"]>;
+  paymentPlanName: string;
+  amountDueNow: number;
+  installments: NonNullable<BackendRegistration["installments"]>;
   lmsLoginUrl: string;
 }
 
@@ -58,8 +67,12 @@ export function toRegistration(r: BackendRegistration): Registration {
     amount: r.amount,
     currencyCode: r.currencyCode,
     status: r.status.toLowerCase() as Registration["status"],
-    orderId: r.orderId,
     paidAt: r.paidAt,
+    slip: r.slip ?? null,
+    paymentType: r.paymentType ?? "FULL_PAYMENT",
+    paymentPlanName: r.paymentPlanName ?? "Full Payment",
+    amountDueNow: r.amountDueNow ?? r.amount,
+    installments: r.installments ?? [{ installmentNo: 1, amount: r.amount, dueAfterDays: 0 }],
     lmsLoginUrl: r.lmsLoginUrl,
   };
 }

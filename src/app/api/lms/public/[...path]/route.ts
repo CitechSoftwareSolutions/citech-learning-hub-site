@@ -6,7 +6,9 @@ import { lmsBaseUrl } from "@/lib/lms";
 // Only /public/... is reachable: those routes need no login and return only
 // what an anonymous visitor may see.
 
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 30000;
+/** A little over the backend's 8MB slip limit, for the form fields around the file */
+const MAX_UPLOAD_BYTES = 9 * 1024 * 1024;
 const SEGMENT = /^[A-Za-z0-9._-]+$/;
 
 async function forward(req: NextRequest, path: string[], method: "GET" | "POST") {
@@ -19,11 +21,20 @@ async function forward(req: NextRequest, path: string[], method: "GET" | "POST")
   }
 
   const url = `${base}/public/${path.join("/")}${req.nextUrl.search}`;
+  // Bank slips are uploaded as multipart form data; everything else is JSON
+  const contentType = req.headers.get("content-type") || "";
+  const isUpload = method === "POST" && contentType.startsWith("multipart/form-data");
+  if (isUpload && Number(req.headers.get("content-length") || 0) > MAX_UPLOAD_BYTES) {
+    return NextResponse.json({ success: false, message: "The file is too large. The limit is 8MB." }, { status: 413 });
+  }
   try {
     const res = await fetch(url, {
       method,
-      headers: { Accept: "application/json", ...(method === "POST" ? { "Content-Type": "application/json" } : {}) },
-      body: method === "POST" ? await req.text() : undefined,
+      headers: {
+        Accept: "application/json",
+        ...(method === "POST" ? { "Content-Type": isUpload ? contentType : "application/json" } : {}),
+      },
+      body: method === "POST" ? (isUpload ? Buffer.from(await req.arrayBuffer()) : await req.text()) : undefined,
       redirect: "manual",
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",

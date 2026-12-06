@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { GlassCard } from "@/components/GlassCard";
 import { createBooking, formatWorkshopDate, formatWorkshopTime, formatFee, Workshop } from "@/lib/workshops";
 
@@ -52,8 +51,9 @@ export function WorkshopRegisterForm({ workshop }: { workshop: Workshop }) {
     <div className="w-full max-w-3xl">
       <h1 className="text-3xl md:text-4xl font-extrabold mb-6 text-gray-900">Workshop Registration</h1>
       <p className="text-gray-600 mb-6">
-        Complete the form below to book your seat. Once your payment is confirmed, your seat number, date and venue will
-        be emailed to you.
+        {workshop.price > 0
+          ? "Complete the form below, then pay by bank transfer and upload the slip. Once it is approved, your seat number and your LMS login are emailed to you."
+          : "Complete the form below to book your free seat. Your seat number and your LMS login are emailed to you straight away."}
       </p>
 
       <GlassCard className="p-8 max-w-xl w-full mx-auto">
@@ -106,13 +106,6 @@ export function WorkshopRegisterForm({ workshop }: { workshop: Workshop }) {
               {loading ? "Submitting..." : "Register"}
             </button>
             {errors.form && <p className="text-sm text-red-600 mt-2">{errors.form}</p>}
-          </div>
-
-          <div className="flex items-center justify-center gap-4 pt-6 mt-6 border-t border-gray-200">
-            <span className="text-xs text-gray-500 font-medium">We&apos;re powered with</span>
-            <Image src="/images/combanklogo2.png" alt="Commercial Bank" width={150} height={24} className="object-contain" />
-            <Image src="/images/visalogo.png" alt="Visa" width={80} height={24} className="object-contain" />
-            <Image src="/images/mastercardlogo.png" alt="Mastercard" width={80} height={24} className="object-contain" />
           </div>
         </form>
       </GlassCard>

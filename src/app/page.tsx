@@ -4,7 +4,6 @@ import {
   Users,
   Award,
   BookOpen,
-  CalendarCheck,
   GraduationCap,
   ClipboardCheck,
   Lightbulb,
@@ -33,13 +32,6 @@ const pathways = [
     title: "Browse courses",
     text: "Structured programmes with live sessions, recordings, study materials and practice questions.",
     cta: "View courses",
-  },
-  {
-    href: "/exams",
-    icon: CalendarCheck,
-    title: "Book a mock exam",
-    text: "Test yourself under real exam conditions and reserve your seat online.",
-    cta: "See mock exams",
   },
   {
     href: SITE.lmsUrl,
@@ -72,7 +64,7 @@ const reasons = [
 ];
 
 const steps = [
-  { title: "Choose your programme", text: "Pick the course, workshop or mock exam that fits your goals and schedule." },
+  { title: "Choose your programme", text: "Pick the course or workshop that fits your goals and schedule." },
   { title: "Register and pay online", text: "Secure card payment. Your confirmation and LMS login details arrive by email." },
   { title: "Learn and practise", text: "Join sessions, watch recordings, download materials and test yourself in the LMS." },
 ];
@@ -101,7 +93,7 @@ export default async function Home() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-600" />
                 </span>
-                Courses · Workshops · Mock exams
+                Courses · Workshops · Live classes
               </span>
 
               <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.1] text-ink-900 sm:text-5xl lg:text-[3.5rem]">
@@ -110,7 +102,7 @@ export default async function Home() {
               </h1>
 
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600">
-                {SITE.name} brings expert-led courses, live workshops and realistic mock exams together with a
+                {SITE.name} brings expert-led courses and live workshops together with a
                 learning portal that keeps every lesson, recording and practice question in one place.
               </p>
 
@@ -123,7 +115,7 @@ export default async function Home() {
                     "Live online and in-person sessions with experienced educators",
                     "Recordings and study materials available any time in the LMS",
                     "Practice questions with instant feedback and explanations",
-                    "Mock exams that mirror the real thing",
+                    "Live classes with your lecturers",
                     "Track your progress and see where to focus next",
                     "Individual & group learning options",
                   ]}
@@ -138,8 +130,8 @@ export default async function Home() {
                   Explore courses
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
-                <Link href="/signup" className="btn-secondary !px-7 !py-3.5 text-base">
-                  Sign up for free
+                <Link href="/workshops" className="btn-secondary !px-7 !py-3.5 text-base">
+                  See workshops
                 </Link>
               </div>
 
@@ -179,7 +171,6 @@ export default async function Home() {
                       {[
                         { href: "/courses", icon: BookOpen, title: "Courses", text: "Structured programmes with recordings and materials" },
                         { href: "/workshops", icon: Presentation, title: "Workshops", text: "Focused live sessions, online or in person" },
-                        { href: "/exams", icon: CalendarCheck, title: "Mock exams", text: "Practise under real exam conditions" },
                       ].map((item) => (
                         <li key={item.href}>
                           <Link
@@ -249,7 +240,7 @@ export default async function Home() {
               </p>
               <p className="mt-4 text-base leading-relaxed text-ink-600 sm:text-lg">
                 Our courses combine live teaching with an online portal for recordings, materials, practice questions
-                and mock exams, so learning continues between sessions.
+                and practice questions, so learning continues between sessions.
               </p>
               <Link href="/staff" className="btn-secondary mt-8">
                 Meet our educators
@@ -262,7 +253,7 @@ export default async function Home() {
               <ul className="mt-5 space-y-5">
                 {[
                   ["Clear outcomes", "Know what you are aiming for and how you will be assessed."],
-                  ["Active practice", "Apply what you learn with questions, exercises and mock exams."],
+                  ["Active practice", "Apply what you learn with questions and exercises."],
                   ["Steady progress", "Track your results and see exactly where to focus next."],
                 ].map(([title, text]) => (
                   <li key={title} className="flex gap-4">

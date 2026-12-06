@@ -4,12 +4,10 @@
 //
 // Environment:
 //   LMS_BACKEND_URL  the LMS backend API (see src/lib/lms.ts)
-//   MPGS_CURRENCY    optional: the currency online payment is taken in (default LKR)
 
-import { courseContent, toCourseId, parseCourseId, type Course, type CourseFee } from "@/data/courses";
+import { courseContent, toCourseId, parseCourseId, type Course, type CourseFee, type CourseOffer } from "@/data/courses";
 import { lmsFetch, lmsOrigin } from "@/lib/lms";
 
-const DEFAULT_GATEWAY_CURRENCY = "LKR";
 
 const FORMAT_LABELS: Record<string, string> = { ONLINE: "Online", PHYSICAL: "Physical" };
 const MODE_LABELS: Record<string, string> = { GROUP: "Group", INDIVIDUAL: "Individual" };
@@ -47,7 +45,16 @@ interface PublicCourse {
     joinUrl?: string | null;
     modules: { moduleName: string; moduleOrder: number }[];
     /** The running limited-time offer; absent on older catalogues */
-    offer?: { label: string | null; startsAt: string; endsAt: string } | null;
+    offer?: {
+        label: string | null;
+        startsAt: string;
+        endsAt: string;
+        offerType?: "EARLY_BIRD" | "SEAT_LIMITED";
+        seatsLeft?: number | null;
+        fullPaymentOnly?: boolean;
+    } | null;
+    /** FULL_PAYMENT, TWO_INSTALLMENTS, MONTHLY; absent on older catalogues */
+    paymentTypes?: string[];
     /**
      * price         - what a student registering now pays (the offer price while one runs)
      * originalPrice - the usual price; offerPrice - set only while an offer lowers this option
@@ -56,9 +63,6 @@ interface PublicCourse {
     deliveryOptions: { format: string; mode: string; price: number; originalPrice?: number; offerPrice?: number | null }[];
 }
 
-function gatewayCurrency(): string {
-    return (process.env.MPGS_CURRENCY || DEFAULT_GATEWAY_CURRENCY).trim().toUpperCase();
-}
 
 function isString(value: unknown): value is string {
     return typeof value === "string";
@@ -132,12 +136,18 @@ function isPublicCourse(value: unknown): value is PublicCourse {
 }
 
 /** The offer, only while it is actually running (guards against a clock skew or a stale response) */
-function runningOffer(course: PublicCourse, now: number = Date.now()): { label: string | null; endsAt: string } | null {
+function runningOffer(course: PublicCourse, now: number = Date.now()): CourseOffer | null {
     if (!course.offer || course.isFree) return null;
     const ends = Date.parse(course.offer.endsAt);
     if (!(ends > now)) return null;
     const label = course.offer.label?.trim() || null;
-    return { label, endsAt: new Date(ends).toISOString() };
+    return {
+        label,
+        endsAt: new Date(ends).toISOString(),
+        offerType: course.offer.offerType === "SEAT_LIMITED" ? "SEAT_LIMITED" : "EARLY_BIRD",
+        seatsLeft: typeof course.offer.seatsLeft === "number" ? course.offer.seatsLeft : null,
+        fullPaymentOnly: course.offer.fullPaymentOnly !== false,
+    };
 }
 
 function formatMoney(amount: number, currencyCode: string | null): string {
@@ -190,7 +200,9 @@ function toCourse(course: PublicCourse, backendOrigin: string): Course {
         offer: offer && fees.some((f) => f.originalAmount !== undefined) ? offer : null,
         currencyCode,
         fees,
-        acceptsOnlinePayment: !course.isFree && fees.length > 0 && currencyCode === gatewayCurrency(),
+        canRegister: !course.isFree && fees.length > 0,
+        durationWeeks: course.durationWeeks,
+        paymentTypes: course.isFree ? [] : Array.isArray(course.paymentTypes) && course.paymentTypes.length ? course.paymentTypes : ["FULL_PAYMENT"],
         curriculum: [...course.modules].sort((a, b) => a.moduleOrder - b.moduleOrder).map((m) => m.moduleName),
         targetAudience: course.whoCanApply,
         mode: course.deliveryModes.length > 0 ? course.deliveryModes : formats,
