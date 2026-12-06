@@ -1,22 +1,36 @@
 import nodemailer from "nodemailer";
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
-  },
-});
+/**
+ * Outgoing mail for website accounts. Course registration, payment and LMS access emails
+ * are sent by the LMS backend.
+ *
+ * Any SMTP server (e.g. Hostinger: smtp.hostinger.com, port 465):
+ *   SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, EMAIL_FROM
+ * or Gmail with an app password: GMAIL_USER, GMAIL_APP_PASSWORD
+ */
+const smtpPort = Number(process.env.SMTP_PORT || 465);
+const senderAddress = process.env.SMTP_USER || process.env.GMAIL_USER || "";
 
-// Website account emails. Course registration, payment and LMS access emails
-// are sent by the LMS backend.
+const transporter = process.env.SMTP_HOST
+  ? nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: smtpPort,
+      secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : smtpPort === 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    })
+  : nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },
+    });
+
+const FROM = process.env.EMAIL_FROM || `"CITECH Academy" <${senderAddress}>`;
 
 export async function sendWelcomeEmail(user: {
   name?: string | null;
   email: string;
 }) {
   const info = await transporter.sendMail({
-    from: `"CITECH Academy" <${process.env.GMAIL_USER}>`,
+    from: FROM,
     to: user.email,
     subject: "Welcome to CITECH Academy!",
     html: `

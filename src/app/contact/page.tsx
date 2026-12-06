@@ -1,7 +1,7 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHeader } from "@/components/PageHeader";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { SITE } from "@/lib/site";
 
 const details = [
@@ -22,6 +22,15 @@ const details = [
         body: (
             <a href={`tel:${SITE.contactPhone.replace(/\s/g, "")}`} className="hover:text-brand-700 transition-colors">
                 {SITE.contactPhone}
+            </a>
+        ),
+    },
+    {
+        icon: MessageCircle,
+        title: "WhatsApp",
+        body: (
+            <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand-700 transition-colors">
+                Chat on WhatsApp ({SITE.contactPhone})
             </a>
         ),
     },
