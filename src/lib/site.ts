@@ -6,7 +6,7 @@ export const SITE = {
   name: process.env.NEXT_PUBLIC_SITE_NAME || "CITECH Learning Hub",
   shortName: "CITECH",
   tagline: "Bridging Knowledge. Building Futures.",
-  lmsUrl: (process.env.NEXT_PUBLIC_LMS_URL || "https://lms.citech.example").replace(/\/$/, ""),
+  lmsUrl: (process.env.NEXT_PUBLIC_LMS_URL || "https://www.citechlearninghub.com/lms").replace(/\/$/, ""),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "info@citechlearninghub.com",
   contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+94 77 117 2096",
   /** WhatsApp number shown on the site, and its chat link */

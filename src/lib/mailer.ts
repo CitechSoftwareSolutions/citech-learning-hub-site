@@ -44,7 +44,7 @@ export async function sendWelcomeEmail(user: {
           <li>Register and pay securely once you're ready to start</li>
         </ul>
         <p style="margin-top: 24px;">
-          <a href="${process.env.NEXT_PUBLIC_SITE_URL || "https://citech.example"}/dashboard"
+          <a href="${process.env.NEXT_PUBLIC_SITE_URL || "https://www.citechlearninghub.com"}/dashboard"
              style="display: inline-block; background: #16a34a; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">
             Go to My Dashboard
           </a>

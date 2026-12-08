@@ -23,7 +23,7 @@ export const staff: StaffMember[] = [
         qualification: "BSc (Hons), MEd",
         bio: "Alex designs and leads our core programmes, with a focus on clear learning outcomes, active practice and steady feedback. Over the years Alex has helped hundreds of learners prepare for exams and build lasting skills.",
         image: "bg-gradient-to-br from-brand-500 to-brand-800",
-        email: "info@citech.example",
+        email: "info@citechlearninghub.com",
     },
     {
         id: "course-coordinator",
@@ -33,6 +33,6 @@ export const staff: StaffMember[] = [
         qualification: "BA, PGDip (Education)",
         bio: "Jordan coordinates our workshops and runs small-group tutorials. Jordan's goal is to make sure every learner knows what to focus on next and has the support to get there.",
         image: "bg-gradient-to-br from-accent-500 to-brand-700",
-        email: "info@citech.example",
+        email: "info@citechlearninghub.com",
     },
 ];
