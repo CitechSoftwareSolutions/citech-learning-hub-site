@@ -23,7 +23,7 @@ const transporter = process.env.SMTP_HOST
       auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },
     });
 
-const FROM = process.env.EMAIL_FROM || `"CITECH Academy" <${senderAddress}>`;
+const FROM = process.env.EMAIL_FROM || `"CITECH Learning Hub" <${senderAddress}>`;
 
 export async function sendWelcomeEmail(user: {
   name?: string | null;
@@ -32,11 +32,11 @@ export async function sendWelcomeEmail(user: {
   const info = await transporter.sendMail({
     from: FROM,
     to: user.email,
-    subject: "Welcome to CITECH Academy!",
+    subject: "Welcome to CITECH Learning Hub!",
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Welcome${user.name ? `, ${user.name}` : ""}!</h2>
-        <p>Thank you for creating a student account with CITECH Academy.</p>
+        <p>Thank you for creating a student account with CITECH Learning Hub.</p>
         <p>You now have access to your student dashboard, where you can:</p>
         <ul>
           <li>Browse all our courses and workshops</li>
@@ -50,7 +50,7 @@ export async function sendWelcomeEmail(user: {
           </a>
         </p>
         <p style="margin-top: 24px;">If you have any questions, just reply to this email — we're happy to help.</p>
-        <p>Best regards,<br/>CITECH Academy Team</p>
+        <p>Best regards,<br/>CITECH Learning Hub Team</p>
       </div>
     `,
   });

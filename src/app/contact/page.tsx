@@ -30,7 +30,7 @@ const details = [
         title: "WhatsApp",
         body: (
             <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand-700 transition-colors">
-                Chat on WhatsApp ({SITE.contactPhone})
+                Chat on WhatsApp ({SITE.whatsappNumber})
             </a>
         ),
     },
@@ -103,7 +103,7 @@ export default function ContactPage() {
                                     allowFullScreen
                                     loading="lazy"
                                     referrerPolicy="no-referrer-when-downgrade"
-                                    title="CITECH Academy Location"
+                                    title="CITECH Learning Hub Location"
                                 ></iframe>
                             </div>
                         </section>

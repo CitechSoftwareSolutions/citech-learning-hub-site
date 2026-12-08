@@ -43,7 +43,7 @@ export const testimonials: Testimonial[] = [
         id: '5',
         name: 'Priya S.',
         role: 'Individual programme learner',
-        content: `One-to-one sessions kept me accountable and the progress tracking in the portal was motivating. I would recommend CITECH Academy to anyone who wants structured support.`,
+        content: `One-to-one sessions kept me accountable and the progress tracking in the portal was motivating. I would recommend CITECH Learning Hub to anyone who wants structured support.`,
         rating: 5,
     },
     {

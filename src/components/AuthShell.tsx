@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { PlayCircle, BookOpen, LayoutDashboard } from "lucide-react";
-import Logo from "@/app/logo.png";
+import LogoFull from "@/app/logo-full.png";
 import { EducationBackdrop } from "@/components/EducationBackdrop";
 
 const perks = [
@@ -28,14 +28,12 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
                 <div aria-hidden="true" className="absolute -bottom-24 -right-24 -z-10 h-80 w-80 rounded-full bg-brand-500/20 blur-3xl" />
                 <EducationBackdrop tone="dark" />
                 <div className="mx-auto max-w-md">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
-                        <Image src={Logo} alt="" className="h-9 w-9 object-contain" />
-                    </span>
+                    <Image src={LogoFull} alt="CITECH Learning Hub" className="h-36 w-auto object-contain" />
                     <h2 className="mt-8 font-display text-3xl font-extrabold leading-tight">
                         Your learning journey starts here
                     </h2>
                     <p className="mt-4 leading-relaxed text-ink-200">
-                        Join CITECH Academy for structured courses, live workshops and guided practice.
+                        Join CITECH Learning Hub for structured courses, live workshops and guided practice.
                     </p>
                     <ul className="mt-10 space-y-5">
                         {perks.map((perk) => (

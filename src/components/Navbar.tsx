@@ -66,15 +66,15 @@ export function Navbar() {
             <nav className="w-full border-b border-ink-100 bg-white/95 backdrop-blur-md" aria-label="Main">
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex h-[68px] items-center justify-between gap-4">
-                        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="CITECH Academy home">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-brand-100">
-                                <Image src={Logo} alt="" className="h-7 w-7 object-contain" />
+                        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="CITECH Learning Hub home">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-brand-100">
+                                <Image src={Logo} alt="" className="h-9 w-9 object-contain" priority />
                             </span>
                             <span className="leading-tight">
                                 <span className="block font-display text-lg font-extrabold text-ink-900">
-                                    CITECH <span className="text-brand-600">Academy</span>
+                                    CITECH <span className="text-brand-600">Learning Hub</span>
                                 </span>
-                                <span className="hidden text-[11px] font-medium text-ink-500 sm:block">Learn · Practise · Succeed</span>
+                                <span className="hidden text-[11px] font-medium text-ink-500 sm:block">Bridging Knowledge. Building Futures.</span>
                             </span>
                         </Link>
 

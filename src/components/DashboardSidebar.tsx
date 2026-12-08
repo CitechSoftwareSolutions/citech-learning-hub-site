@@ -26,7 +26,7 @@ export function DashboardSidebar() {
           <Image src={Logo} alt="Logo" className="h-6 w-6" />
         </div>
         <span className="text-lg font-bold text-gray-900">
-          CITECH <span className="text-brand-600">Academy</span>
+          CITECH <span className="text-brand-600">Learning Hub</span>
         </span>
       </Link>
 
@@ -98,7 +98,7 @@ export function DashboardSidebar() {
       <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-16 bg-white border-b border-gray-100">
         <Link href="/" className="flex items-center gap-2">
           <Image src={Logo} alt="Logo" className="h-6 w-6" />
-          <span className="font-bold text-gray-900">CITECH <span className="text-brand-600">Academy</span></span>
+          <span className="font-bold text-gray-900">CITECH <span className="text-brand-600">Learning Hub</span></span>
         </Link>
         <button onClick={() => setMobileOpen(true)} className="p-2 text-gray-700">
           <Menu className="h-6 w-6" />

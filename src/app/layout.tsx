@@ -15,10 +15,11 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "CITECH Academy",
-  description: "CITECH Academy offers structured courses and live workshops, with a learning portal for recordings, materials and practice questions.",
+  title: "CITECH Learning Hub",
+  description: "CITECH Learning Hub offers structured courses and live workshops, with a learning portal for recordings, materials and practice questions.",
   icons: {
     icon: '/logo.png',
+    apple: '/apple-touch-icon.png',
   },
 };
 

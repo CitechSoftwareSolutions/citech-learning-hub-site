@@ -1,6 +1,6 @@
-# CITECH Academy — Public Website
+# CITECH Learning Hub — Public Website
 
-The public website for CITECH Academy: course catalogue, workshop and mock exam
+The public website for CITECH Learning Hub: course catalogue, workshop and mock exam
 bookings, online payments, sign-up/sign-in and the learner dashboard.
 Next.js (App Router) + Tailwind CSS v4, in the CITECH blue & white theme.
 

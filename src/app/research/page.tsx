@@ -10,7 +10,7 @@ export default function ResearchPage() {
             <main className="min-h-screen py-16">
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-16">
-                        <h1 className="text-4xl font-bold text-gray-900 mb-4">Research at CITECH Academy</h1>
+                        <h1 className="text-4xl font-bold text-gray-900 mb-4">Research at CITECH Learning Hub</h1>
                         <p className="text-xl text-gray-600 max-w-2xl mx-auto">
                             Exploring better ways to teach, learn and assess.
                         </p>
@@ -63,7 +63,7 @@ export default function ResearchPage() {
                                                 Recorded Sessions and Learner Engagement in Blended Courses
                                             </h4>
                                             <p className="text-sm text-gray-500 mt-1">
-                                                Sample publication • Vol 4{i}, Issue {i} • CITECH Academy
+                                                Sample publication • Vol 4{i}, Issue {i} • CITECH Learning Hub
                                             </p>
                                         </div>
                                     </GlassCard>

@@ -8,12 +8,12 @@ export function PassBrandBar({ label = "Your personal session link" }: { label?:
     return (
         <div className="border-b border-ink-100 bg-white">
             <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-                <Link href="/" className="flex items-center gap-3" aria-label="CITECH Academy home">
+                <Link href="/" className="flex items-center gap-3" aria-label="CITECH Learning Hub home">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 ring-1 ring-brand-100">
                         <Image src={Logo} alt="" className="h-7 w-7 object-contain" />
                     </span>
                     <span className="font-display text-lg font-extrabold text-ink-900">
-                        CITECH <span className="text-brand-600">Academy</span>
+                        CITECH <span className="text-brand-600">Learning Hub</span>
                     </span>
                 </Link>
                 <span className="hidden items-center gap-1.5 text-xs font-semibold text-ink-500 sm:flex">

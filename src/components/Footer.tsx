@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone, Mail, ArrowUpRight, MessageCircle } from "lucide-react";
-import Logo from "@/app/logo.png";
+import LogoFull from "@/app/logo-full.png";
 import { SITE } from "@/lib/site";
 
 const quickLinks = [
@@ -25,16 +25,11 @@ export function Footer() {
             <div className="container mx-auto px-4 pt-16 pb-8 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
                     <div>
-                        <Link href="/" className="inline-flex items-center gap-3">
-                            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-                                <Image src={Logo} alt="" className="h-7 w-7 object-contain" />
-                            </span>
-                            <span className="font-display text-lg font-extrabold text-white">
-                                CITECH <span className="text-brand-300">Academy</span>
-                            </span>
+                        <Link href="/" className="inline-block" aria-label="CITECH Learning Hub home">
+                            <Image src={LogoFull} alt="CITECH Learning Hub" className="h-32 w-auto object-contain" />
                         </Link>
                         <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-300">
-                            CITECH Academy offers structured courses and live workshops, backed by a
+                            CITECH Learning Hub offers structured courses and live workshops, backed by a
                             learning portal that keeps every lesson in one place.
                         </p>
                     </div>
@@ -106,7 +101,7 @@ export function Footer() {
                 </div>
 
                 <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-ink-400 sm:flex-row">
-                    <p>© {new Date().getFullYear()} CITECH Academy. All rights reserved.</p>
+                    <p>© {new Date().getFullYear()} CITECH Learning Hub. All rights reserved.</p>
                     <p>Powered by CITECH Software Solutions</p>
                 </div>
             </div>
