@@ -13,5 +13,5 @@ export const SITE = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+94 710 888 504",
   whatsappUrl: `https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+94 710 888 504").replace(/\D/g, "")}`,
   /** Postal address, one line per entry. Also used for the map on the contact page. */
-  address: (process.env.NEXT_PUBLIC_ADDRESS || "Your institute address|City|Country").split("|"),
+  address: (process.env.NEXT_PUBLIC_ADDRESS || "Colombo|Sri Lanka").split("|"),
 } as const;

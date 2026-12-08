@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { CursorGlow } from "@/components/CursorGlow";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -34,6 +35,7 @@ export default function RootLayout({
         className={`${inter.variable} ${manrope.variable} font-sans antialiased bg-ink-50 text-ink-900`}
       >
         <Providers>{children}</Providers>
+        <CursorGlow />
       </body>
     </html>
   );
