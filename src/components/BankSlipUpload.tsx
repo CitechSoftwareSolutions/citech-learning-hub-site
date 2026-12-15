@@ -8,7 +8,18 @@ export interface SlipState {
   reviewNote: string | null;
 }
 
+interface BankAccount {
+  id: string;
+  label?: string;
+  bankName: string;
+  bankBranch?: string;
+  accountName?: string;
+  accountNumber: string;
+}
+
 interface BankDetails {
+  /** Every account to pay into, the main one first */
+  accounts?: BankAccount[];
   bankName: string;
   bankBranch: string;
   accountName: string;
@@ -109,7 +120,13 @@ export function BankSlipUpload({ amount, currencyCode, reference, uploadPath, sl
     );
   }
 
-  const row = (label: string, value: string, copyable = false) =>
+  const accounts: BankAccount[] = bank?.accounts?.length
+    ? bank.accounts
+    : bank?.configured
+      ? [{ id: "main", bankName: bank.bankName, bankBranch: bank.bankBranch, accountName: bank.accountName, accountNumber: bank.accountNumber }]
+      : [];
+
+  const row = (label: string, value: string | undefined, copyable = false, copyKey = label) =>
     value ? (
       <div className="flex items-center justify-between gap-3 py-2">
         <span className="text-xs text-slate-500">{label}</span>
@@ -118,11 +135,11 @@ export function BankSlipUpload({ amount, currencyCode, reference, uploadPath, sl
           {copyable && (
             <button
               type="button"
-              onClick={() => copy(label, value)}
+              onClick={() => copy(copyKey, value)}
               className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-brand-700"
               aria-label={`Copy ${label}`}
             >
-              {copied === label ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied === copyKey ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           )}
         </span>
@@ -149,12 +166,20 @@ export function BankSlipUpload({ amount, currencyCode, reference, uploadPath, sl
         </div>
         <div className="divide-y divide-slate-100">
           {row("Amount", money(amount, currencyCode))}
-          {bank?.configured ? (
+          {accounts.length > 0 ? (
             <>
-              {row("Bank", bank.bankName)}
-              {row("Branch", bank.bankBranch)}
-              {row("Account name", bank.accountName, true)}
-              {row("Account number", bank.accountNumber, true)}
+              {accounts.length > 1 && <p className="py-2 text-xs text-slate-500">Pay into any one of these accounts.</p>}
+              {accounts.map((a, i) => (
+                <div key={a.id} className={accounts.length > 1 ? "py-1" : undefined}>
+                  {accounts.length > 1 && (
+                    <p className="pt-2 text-[11px] font-bold uppercase tracking-wider text-brand-700">{a.label || `Account ${i + 1}`}</p>
+                  )}
+                  {row("Bank", a.bankName, false, `bank-${a.id}`)}
+                  {row("Branch", a.bankBranch, false, `branch-${a.id}`)}
+                  {row("Account name", a.accountName, true, `name-${a.id}`)}
+                  {row("Account number", a.accountNumber, true, `number-${a.id}`)}
+                </div>
+              ))}
             </>
           ) : (
             <p className="py-2 text-sm text-slate-600">
