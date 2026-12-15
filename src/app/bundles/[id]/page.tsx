@@ -40,7 +40,7 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
               <h1 className="mt-3 font-display text-3xl font-extrabold text-ink-900">{lookup.bundle.title}</h1>
               {lookup.bundle.description && <p className="mt-2 text-ink-600">{lookup.bundle.description}</p>}
               <h2 className="mt-8 mb-3 text-sm font-bold uppercase tracking-wider text-ink-500">
-                {lookup.bundle.courses.length} courses included
+                {lookup.bundle.courses.length - lookup.bundle.choices.reduce((n, g) => n + g.courseIds.length - 1, 0)} courses included
               </h2>
               <ul className="space-y-3">
                 {lookup.bundle.courses.map((c) => (
@@ -55,6 +55,9 @@ export default async function BundlePage({ params }: { params: Promise<{ id: str
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-ink-900">{c.courseName}</p>
+                      {c.choiceGroup && (
+                        <p className="text-xs font-semibold text-brand-700">Choose one for {c.choiceGroup}</p>
+                      )}
                       <p className="flex items-center gap-1 text-xs text-ink-500">
                         <Clock className="h-3.5 w-3.5" /> {c.durationWeeks} weeks
                       </p>

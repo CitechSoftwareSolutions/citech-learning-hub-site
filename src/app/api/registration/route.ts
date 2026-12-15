@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
       courseId: body.courseId,
       feeKey: body.feeKey,
       paymentType: body.paymentType,
+      scheduleLabel: typeof body.scheduleLabel === "string" ? body.scheduleLabel : undefined,
       firstName: body.firstName,
       lastName: body.lastName,
       email: body.email,

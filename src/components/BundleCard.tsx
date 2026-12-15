@@ -26,12 +26,17 @@ export function BundleCard({ bundle }: { bundle: Bundle }) {
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
             <Package className="h-3.5 w-3.5" />
-            {bundle.courses.length} courses
+            {bundle.courses.length - bundle.choices.reduce((n, g) => n + g.courseIds.length - 1, 0)} courses
           </span>
           {endsAt && <OfferCountdown endsAt={endsAt} />}
         </div>
         <h3 className="font-display text-lg font-extrabold text-ink-900 leading-snug">{bundle.title}</h3>
-        <p className="mt-1 text-sm text-ink-600 line-clamp-2">{bundle.courses.map((c) => c.courseName).join(" + ")}</p>
+        <p className="mt-1 text-sm text-ink-600 line-clamp-2">{[
+            ...bundle.courses.filter((c) => !c.choiceGroup).map((c) => c.courseName),
+            ...bundle.choices.map(
+              (g) => `${g.label} (${g.courseIds.map((id) => bundle.courses.find((c) => c.courseId === id)?.courseName).filter(Boolean).join(" or ")})`
+            ),
+          ].join(" + ")}</p>
         <div className="mt-4 flex items-end justify-between gap-3">
           {price ? (
             <div>

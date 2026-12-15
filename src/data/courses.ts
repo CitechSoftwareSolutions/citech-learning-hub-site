@@ -2,6 +2,13 @@
 // CITech LMS — see src/lib/citech.ts. This file holds only what CITech does
 // not: the institute's own videos and brochures, attached to CITech courses.
 
+export interface CourseSchedule {
+    label: string;
+    /** When it meets, e.g. "Saturday 9:00-12:00" */
+    details: string | null;
+    startDate: string | null;
+}
+
 export interface Brochure {
     label: string;
     url: string;
@@ -61,6 +68,8 @@ export interface Course {
     durationWeeks: number;
     /** How the fee can be paid: FULL_PAYMENT always, TWO_INSTALLMENTS and MONTHLY when offered */
     paymentTypes: string[];
+    /** Schedules a Group student chooses between (e.g. Weekends, Weekday evenings); empty = no choice */
+    schedules: CourseSchedule[];
     curriculum: string[];
     targetAudience: string[];
     mode: string[];

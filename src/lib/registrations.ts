@@ -14,6 +14,8 @@ export interface BackendRegistration {
   courseLabel: string;
   feeKey: string;
   optionLabel: string;
+  /** The schedule chosen, e.g. "Weekends" */
+  scheduleLabel?: string | null;
   firstName: string;
   lastName: string | null;
   email: string;
@@ -52,6 +54,7 @@ export interface Registration {
   course: string;
   courseId: string;
   feeKey: string;
+  scheduleLabel: string | null;
   amount: number;
   currencyCode: string;
   status: "pending" | "paid" | "failed";
@@ -75,6 +78,7 @@ export function toRegistration(r: BackendRegistration): Registration {
     course: r.courseLabel,
     courseId: toCourseId(r.courseId),
     feeKey: r.feeKey,
+    scheduleLabel: r.scheduleLabel ?? null,
     amount: r.amount,
     currencyCode: r.currencyCode,
     status: r.status.toLowerCase() as Registration["status"],

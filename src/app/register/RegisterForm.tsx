@@ -39,6 +39,7 @@ function fieldCls(hasError: boolean, pr = "pr-3") {
 const FIELD_ORDER = [
   "course",
   "mode",
+  "schedule",
   "firstName",
   "lastName",
   "email",
@@ -55,7 +56,7 @@ const STEPS = [
 ];
 
 const STEP_FIELDS: { [step: number]: string[] } = {
-  1: ["course", "mode"],
+  1: ["course", "mode", "schedule"],
   2: ["firstName", "lastName", "email", "phone", "dob", "country"],
   3: ["amount"],
 };
@@ -180,6 +181,12 @@ export function RegisterForm({ courseItem }: Props) {
     return all.filter((o) => paymentTypes.includes(o.type));
   }, [selectedFee, amount, courseItem, paymentTypes]);
   const chosenPlan = planOptions.find((o) => o.type === paymentType) ?? planOptions[0];
+
+  // Group places join a batch: the student picks when it meets, if the course runs more than one
+  const [scheduleLabel, setScheduleLabel] = useState("");
+  const scheduleOptions = selectedFeeKey?.endsWith("_GROUP") ? courseItem?.schedules ?? [] : [];
+  const chosenSchedule =
+    scheduleOptions.find((s) => s.label === scheduleLabel)?.label ?? (scheduleOptions.length === 1 ? scheduleOptions[0].label : "");
   const money = (n: number) => `${currency} ${n.toLocaleString("en-US")}`;
 
   function computeErrors() {
@@ -192,6 +199,9 @@ export function RegisterForm({ courseItem }: Props) {
 
     if (modeOptions.length > 0 && !selectedMode) {
       e.mode = "Please select your preferred attendance mode";
+    }
+    if (scheduleOptions.length > 1 && !chosenSchedule) {
+      e.schedule = "Please choose a schedule";
     }
 
     // 2. Personal Details strict validation
@@ -325,6 +335,7 @@ export function RegisterForm({ courseItem }: Props) {
           mode: selectedMode,
           feeKey: selectedFeeKey,
           paymentType: chosenPlan?.type ?? "FULL_PAYMENT",
+          scheduleLabel: chosenSchedule || undefined,
           sendPayLater: true,
         };
 
@@ -404,6 +415,7 @@ export function RegisterForm({ courseItem }: Props) {
         mode: selectedMode,
         feeKey: selectedFeeKey,
         paymentType: chosenPlan?.type ?? "FULL_PAYMENT",
+        scheduleLabel: chosenSchedule || undefined,
         sendPayLater: false, // Already sent at Step 2
       };
 
@@ -723,6 +735,48 @@ export function RegisterForm({ courseItem }: Props) {
                     })}
                   </div>
                   {errors.mode && <p className="text-xs text-rose-600 mt-1">{errors.mode}</p>}
+                </div>
+              )}
+
+              {/* Schedule (Group places, when the course runs more than one timetable) */}
+              {scheduleOptions.length > 0 && (
+                <div id="field-schedule" tabIndex={-1} className="space-y-3 pt-2 border-t border-slate-100">
+                  <label className="block text-xs font-bold text-slate-800">
+                    {scheduleOptions.length > 1 ? "Choose Your Schedule" : "Schedule"} <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {scheduleOptions.map((s) => {
+                      const isSelected = chosenSchedule === s.label;
+                      return (
+                        <label
+                          key={s.label}
+                          className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex items-start gap-3 ${
+                            isSelected
+                              ? "border-brand-600 bg-brand-50/50 ring-2 ring-brand-500/20"
+                              : "border-slate-200 hover:border-slate-300 bg-white"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="schedule"
+                            checked={isSelected}
+                            onChange={() => setScheduleLabel(s.label)}
+                            className="accent-brand-600 w-4 h-4 mt-0.5 cursor-pointer"
+                          />
+                          <span>
+                            <span className="block text-xs font-bold text-slate-900">{s.label}</span>
+                            {s.details && <span className="block text-[11px] text-slate-500">{s.details}</span>}
+                            {s.startDate && (
+                              <span className="block text-[11px] text-slate-500">
+                                Starts {new Date(s.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {errors.schedule && <p className="text-xs text-rose-600 mt-1">{errors.schedule}</p>}
                 </div>
               )}
 

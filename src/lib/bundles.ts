@@ -17,19 +17,51 @@ export interface BundleOption {
   installmentTotal: number | null;
 }
 
+export interface BundleSchedule {
+  label: string;
+  details: string | null;
+  startDate: string | null;
+}
+
+export interface BundleCourse {
+  courseId: number;
+  id: string;
+  courseName: string;
+  durationWeeks: number;
+  coverImageUrl: string | null;
+  /** Courses sharing a choice group are alternatives: the student picks one */
+  choiceGroup: string | null;
+  /** The course's own fee for each study option (feeKey) */
+  prices: Record<string, number | null>;
+  /** Schedules its open batches offer */
+  schedules: BundleSchedule[];
+}
+
 export interface Bundle {
   bundleId: number;
   title: string;
   description: string | null;
   currencyCode: string;
-  courses: { courseId: number; id: string; courseName: string; durationWeeks: number; coverImageUrl: string | null }[];
+  courses: BundleCourse[];
+  /** "Choose one" groups, e.g. Programming: C or Python */
+  choices: { label: string; courseIds: number[] }[];
+  /** Totals for the default choice (the first course of each group) */
   options: BundleOption[];
   full: { discountType: "AMOUNT" | "PERCENT"; discountValue: number; endsAt: string } | null;
   installment: { discountType: "AMOUNT" | "PERCENT"; discountValue: number; endsAt: string; plans: PlanType[] } | null;
 }
 
-interface BackendBundle extends Omit<Bundle, "courses"> {
-  courses: { courseId: number; courseName: string; durationWeeks: number; coverImageKey: string | null }[];
+interface BackendBundle extends Omit<Bundle, "courses" | "choices"> {
+  courses: {
+    courseId: number;
+    courseName: string;
+    durationWeeks: number;
+    coverImageKey: string | null;
+    choiceGroup?: string | null;
+    prices?: Record<string, number | null>;
+    schedules?: BundleSchedule[];
+  }[];
+  choices?: { label: string; courseIds: number[] }[];
 }
 
 function isBackendBundle(value: unknown): value is BackendBundle {
@@ -47,7 +79,11 @@ function isBackendBundle(value: unknown): value is BackendBundle {
 function toBundle(b: BackendBundle, origin: string): Bundle {
   return {
     ...b,
+    choices: Array.isArray(b.choices) ? b.choices : [],
     courses: b.courses.map((c) => ({
+      choiceGroup: c.choiceGroup ?? null,
+      prices: c.prices ?? {},
+      schedules: Array.isArray(c.schedules) ? c.schedules : [],
       courseId: c.courseId,
       id: toCourseId(c.courseId),
       courseName: c.courseName,
@@ -89,6 +125,39 @@ export function bestPrice(bundle: Bundle): { listTotal: number; price: number } 
     if (!best || price < best.price) best = { listTotal: o.listTotal, price };
   }
   return best;
+}
+
+/** Every course outside a choice group, plus the picked course of each group */
+export function pickedCourses(bundle: Bundle, picks: Record<string, number>): BundleCourse[] {
+  const chosen = new Set(bundle.choices.map((g) => picks[g.label] ?? g.courseIds[0]));
+  return bundle.courses.filter((c) => !c.choiceGroup || chosen.has(c.courseId));
+}
+
+/** What the picked courses cost with a bundle discount, rounded like the server */
+export function bundleTotal(
+  courses: BundleCourse[],
+  feeKey: string,
+  discount: { discountType: "AMOUNT" | "PERCENT"; discountValue: number } | null
+): { listTotal: number; total: number } | null {
+  const prices = courses.map((c) => c.prices[feeKey]);
+  if (prices.some((p) => typeof p !== "number" || !(p > 0))) return null;
+  const listTotal = Math.round((prices as number[]).reduce((sum, p) => sum + p, 0) * 100) / 100;
+  if (!discount) return { listTotal, total: listTotal };
+  const raw = discount.discountType === "PERCENT" ? (listTotal * discount.discountValue) / 100 : discount.discountValue;
+  const off = Math.round(Math.min(Math.max(raw, 0), listTotal) * 100) / 100;
+  return { listTotal, total: Math.round((listTotal - off) * 100) / 100 };
+}
+
+/** The schedules every picked course offers, with each course's times */
+export function sharedSchedules(courses: BundleCourse[]) {
+  const key = (s: string) => s.trim().toLowerCase();
+  if (courses.length === 0 || courses.some((c) => c.schedules.length === 0)) return [];
+  return courses[0].schedules
+    .filter((s) => courses.every((c) => c.schedules.some((o) => key(o.label) === key(s.label))))
+    .map((s) => ({
+      label: s.label,
+      courses: courses.map((c) => ({ courseName: c.courseName, ...c.schedules.find((o) => key(o.label) === key(s.label))! })),
+    }));
 }
 
 export const formatMoney = (amount: number, currency: string) =>

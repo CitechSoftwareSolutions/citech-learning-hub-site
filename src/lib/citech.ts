@@ -55,6 +55,8 @@ interface PublicCourse {
     } | null;
     /** FULL_PAYMENT, TWO_INSTALLMENTS, MONTHLY; absent on older catalogues */
     paymentTypes?: string[];
+    /** Schedules a Group student can choose (e.g. Weekends); absent on older catalogues */
+    schedules?: { label: string; details: string | null; startDate: string | null }[];
     /**
      * price         - what a student registering now pays (the offer price while one runs)
      * originalPrice - the usual price; offerPrice - set only while an offer lowers this option
@@ -203,6 +205,9 @@ function toCourse(course: PublicCourse, backendOrigin: string): Course {
         canRegister: !course.isFree && fees.length > 0,
         durationWeeks: course.durationWeeks,
         paymentTypes: course.isFree ? [] : Array.isArray(course.paymentTypes) && course.paymentTypes.length ? course.paymentTypes : ["FULL_PAYMENT"],
+        schedules: Array.isArray(course.schedules)
+            ? course.schedules.filter((s) => s && typeof s.label === "string").map((s) => ({ label: s.label, details: s.details ?? null, startDate: s.startDate ?? null }))
+            : [],
         curriculum: [...course.modules].sort((a, b) => a.moduleOrder - b.moduleOrder).map((m) => m.moduleName),
         targetAudience: course.whoCanApply,
         mode: course.deliveryModes.length > 0 ? course.deliveryModes : formats,

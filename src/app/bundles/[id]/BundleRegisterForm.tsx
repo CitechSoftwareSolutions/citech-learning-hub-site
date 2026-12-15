@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import { GlassCard } from "@/components/GlassCard";
 import { OfferCountdown } from "@/components/OfferCountdown";
-import { formatMoney, type Bundle, type PlanType } from "@/lib/bundles";
+import { bundleTotal, formatMoney, pickedCourses, sharedSchedules, type Bundle, type PlanType } from "@/lib/bundles";
 
 type PaymentType = "FULL_PAYMENT" | PlanType;
 
@@ -18,12 +18,42 @@ const PLAN_LABELS: Record<PaymentType, string> = {
 const input =
   "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:border-brand-600 focus:bg-white focus:outline-none";
 
-/** Choose the study option and how to pay, enter your details, then pay by bank transfer */
+/** Choose the courses, study option, schedule and how to pay, enter your details, then pay by bank transfer */
 export function BundleRegisterForm({ bundle }: { bundle: Bundle }) {
   const router = useRouter();
-  const options = bundle.options.filter((o) => o.fullTotal !== null || o.installmentTotal !== null);
-  const [feeKey, setFeeKey] = useState(options[0]?.feeKey ?? "");
+
+  // "Choose one" groups: the first course of each is picked until the student changes it
+  const [picks, setPicks] = useState<Record<string, number>>(() =>
+    Object.fromEntries(bundle.choices.map((g) => [g.label, g.courseIds[0]]))
+  );
+  const courses = useMemo(() => pickedCourses(bundle, picks), [bundle, picks]);
+
+  // Prices of the picked courses for each study option
+  const options = useMemo(
+    () =>
+      bundle.options
+        .map((o) => {
+          const base = bundleTotal(courses, o.feeKey, null);
+          const full = bundle.full && o.fullTotal !== null ? bundleTotal(courses, o.feeKey, bundle.full) : null;
+          const inst = bundle.installment && o.installmentTotal !== null ? bundleTotal(courses, o.feeKey, bundle.installment) : null;
+          return {
+            ...o,
+            listTotal: base?.listTotal ?? o.listTotal,
+            fullTotal: full ? full.total : null,
+            installmentTotal: inst ? inst.total : null,
+          };
+        })
+        .filter((o) => o.fullTotal !== null || o.installmentTotal !== null),
+    [bundle, courses]
+  );
+  const [feeKey, setFeeKey] = useState(bundle.options[0]?.feeKey ?? "");
   const option = options.find((o) => o.feeKey === feeKey) ?? options[0];
+
+  // Group places: one schedule for every course
+  const schedules = useMemo(() => (option?.feeKey.endsWith("_GROUP") ? sharedSchedules(courses) : []), [option, courses]);
+  const [scheduleLabel, setScheduleLabel] = useState("");
+  const chosenSchedule =
+    schedules.find((sc) => sc.label === scheduleLabel)?.label ?? (schedules.length === 1 ? schedules[0].label : "");
 
   const paymentTypes = useMemo<PaymentType[]>(() => {
     const list: PaymentType[] = [];
@@ -53,13 +83,24 @@ export function BundleRegisterForm({ bundle }: { bundle: Bundle }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (schedules.length > 1 && !chosenSchedule) {
+      setError("Please choose a schedule.");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
       const res = await fetch("/api/bundle-registration", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bundleId: bundle.bundleId, feeKey: option.feeKey, paymentType: chosenType, ...form }),
+        body: JSON.stringify({
+          bundleId: bundle.bundleId,
+          feeKey: option.feeKey,
+          paymentType: chosenType,
+          choices: Object.values(picks),
+          scheduleLabel: chosenSchedule || undefined,
+          ...form,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.registration?.id) throw new Error(data?.error || "Could not save your registration. Please try again.");
@@ -84,6 +125,34 @@ export function BundleRegisterForm({ bundle }: { bundle: Bundle }) {
           {endsAt && <OfferCountdown endsAt={endsAt} className="mt-2" />}
         </div>
 
+        {bundle.choices.map((g) => (
+          <fieldset key={g.label}>
+            <legend className="text-xs font-semibold text-ink-700">Choose your {g.label} course</legend>
+            <div className="mt-1 grid gap-2">
+              {g.courseIds.map((id) => {
+                const c = bundle.courses.find((x) => x.courseId === id);
+                if (!c) return null;
+                return (
+                  <label
+                    key={id}
+                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+                      picks[g.label] === id ? "border-brand-600 bg-brand-50" : "border-slate-200"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`choice-${g.label}`}
+                      checked={picks[g.label] === id}
+                      onChange={() => setPicks((p) => ({ ...p, [g.label]: id }))}
+                    />
+                    {c.courseName}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
+
         {options.length > 1 && (
           <label className="block text-xs font-semibold text-ink-700">
             Study option (for every course)
@@ -97,6 +166,42 @@ export function BundleRegisterForm({ bundle }: { bundle: Bundle }) {
           </label>
         )}
         {options.length === 1 && <p className="text-xs text-ink-600">Study option: <span className="font-semibold">{option.label}</span></p>}
+
+        {schedules.length > 0 && (
+          <fieldset>
+            <legend className="text-xs font-semibold text-ink-700">
+              {schedules.length > 1 ? "Choose your schedule" : "Schedule"}
+            </legend>
+            <div className="mt-1 grid gap-2">
+              {schedules.map((sc) => (
+                <label
+                  key={sc.label}
+                  className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 text-sm ${
+                    chosenSchedule === sc.label ? "border-brand-600 bg-brand-50" : "border-slate-200"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="schedule"
+                    className="mt-1"
+                    checked={chosenSchedule === sc.label}
+                    onChange={() => setScheduleLabel(sc.label)}
+                  />
+                  <span>
+                    <span className="block font-semibold">{sc.label}</span>
+                    {sc.courses
+                      .filter((c) => c.details)
+                      .map((c) => (
+                        <span key={c.courseName} className="block text-xs text-ink-500">
+                          {c.courseName}: {c.details}
+                        </span>
+                      ))}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         {paymentTypes.length > 1 && (
           <fieldset>

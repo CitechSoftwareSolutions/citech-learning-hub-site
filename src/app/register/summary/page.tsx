@@ -71,6 +71,13 @@ function SummaryContent() {
                   label={reg.bundle ? "Bundle" : "Course"}
                   value={reg.bundle ? reg.bundle.title : reg.course}
                 />
+                {reg.scheduleLabel && (
+                  <Fact
+                    icon={<BookOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+                    label="Schedule"
+                    value={reg.scheduleLabel}
+                  />
+                )}
               </div>
             </div>
 

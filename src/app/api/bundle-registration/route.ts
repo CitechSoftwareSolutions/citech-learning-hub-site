@@ -26,6 +26,8 @@ export async function POST(req: NextRequest) {
     body: {
       feeKey: body.feeKey,
       paymentType: body.paymentType,
+      choices: Array.isArray(body.choices) ? body.choices : undefined,
+      scheduleLabel: typeof body.scheduleLabel === "string" ? body.scheduleLabel : undefined,
       firstName: body.firstName,
       lastName: body.lastName,
       email: body.email,
