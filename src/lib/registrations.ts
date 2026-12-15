@@ -30,6 +30,16 @@ export interface BackendRegistration {
   installments?: { installmentNo: number; amount: number; dueAfterDays: number }[];
   newAccount: boolean;
   lmsLoginUrl: string;
+  /** Set when the registration is a bundle of courses paid with one slip */
+  bundle?: RegistrationBundle;
+}
+
+export interface RegistrationBundle {
+  bundleId: number;
+  title: string;
+  listTotal: number;
+  discount: number;
+  courses: { courseId: number; courseName: string; listPrice: number; amount: number; amountDueNow: number }[];
 }
 
 /** A registration as this site's pages read it */
@@ -52,6 +62,7 @@ export interface Registration {
   amountDueNow: number;
   installments: NonNullable<BackendRegistration["installments"]>;
   lmsLoginUrl: string;
+  bundle: RegistrationBundle | null;
 }
 
 export function toRegistration(r: BackendRegistration): Registration {
@@ -74,6 +85,7 @@ export function toRegistration(r: BackendRegistration): Registration {
     amountDueNow: r.amountDueNow ?? r.amount,
     installments: r.installments ?? [{ installmentNo: 1, amount: r.amount, dueAfterDays: 0 }],
     lmsLoginUrl: r.lmsLoginUrl,
+    bundle: r.bundle ?? null,
   };
 }
 

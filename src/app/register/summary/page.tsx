@@ -66,9 +66,45 @@ function SummaryContent() {
                 <Fact icon={<User className="w-3.5 h-3.5 text-slate-400 shrink-0" />} label="Name" value={`${reg.firstName} ${reg.lastName}`} />
                 <Fact icon={<Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />} label="Email" value={reg.email} />
                 <Fact icon={<Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />} label="Phone" value={reg.phone || "Not specified"} />
-                <Fact icon={<BookOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />} label="Course" value={reg.course} />
+                <Fact
+                  icon={<BookOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+                  label={reg.bundle ? "Bundle" : "Course"}
+                  value={reg.bundle ? reg.bundle.title : reg.course}
+                />
               </div>
             </div>
+
+            {reg.bundle && (
+              <div className="rounded-xl border border-brand-100 bg-brand-50/50 p-4 text-xs text-slate-700">
+                <p className="font-bold text-slate-900">Courses in this bundle</p>
+                <ul className="mt-2 space-y-1">
+                  {reg.bundle.courses.map((c) => (
+                    <li key={c.courseId} className="flex justify-between gap-3">
+                      <span>{c.courseName}</span>
+                      <span className="font-semibold">
+                        {reg.currencyCode} {c.amount.toLocaleString("en-US")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 flex justify-between border-t border-brand-100 pt-2">
+                  <span>Bundle total</span>
+                  <span className="font-bold text-slate-900">
+                    {reg.bundle.discount > 0 && (
+                      <span className="mr-2 font-normal text-slate-400 line-through">
+                        {reg.currencyCode} {reg.bundle.listTotal.toLocaleString("en-US")}
+                      </span>
+                    )}
+                    {reg.currencyCode} {reg.amount.toLocaleString("en-US")}
+                  </span>
+                </div>
+                {reg.bundle.discount > 0 && (
+                  <p className="mt-1 text-right font-semibold text-emerald-700">
+                    You save {reg.currencyCode} {reg.bundle.discount.toLocaleString("en-US")}
+                  </p>
+                )}
+              </div>
+            )}
 
             {paid ? (
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
@@ -76,7 +112,7 @@ function SummaryContent() {
                 <p className="mt-2 text-base font-bold text-slate-900">You are enrolled</p>
                 <p className="mt-1 text-sm text-slate-600">
                   Your LMS login details were emailed to {reg.email}. If you already had an account, sign in as usual: the
-                  course is added to it.
+                  {reg.bundle ? " courses are" : " course is"} added to it.
                 </p>
                 <a
                   href={reg.lmsLoginUrl}

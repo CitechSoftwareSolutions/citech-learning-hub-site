@@ -7,13 +7,15 @@ import { CourseHighlightSection } from "@/components/CourseHighlightSection";
 import { OfferCard } from "@/components/OfferCard";
 import { PageHeader } from "@/components/PageHeader";
 import { listCourses } from "@/lib/citech";
+import { listBundles } from "@/lib/bundles";
+import { BundleSection } from "@/components/BundleCard";
 
 // Rendered on every visit so courses added or changed in the LMS appear at once
 // (and a build that cannot reach CITech never freezes the page as static)
 export const dynamic = "force-dynamic";
 
 export default async function CoursesPage() {
-    const courses = await listCourses();
+    const [courses, bundles] = await Promise.all([listCourses(), listBundles()]);
     const offers = courses?.filter((c) => c.isFree) ?? [];
     // Limited-time offers and featured courses are separate promotions with separate bands.
     // A course that is both is shown once, under offers (the offer runs out), still wearing
@@ -24,7 +26,7 @@ export default async function CoursesPage() {
         .sort((a, b) => Date.parse(a.offer!.endsAt) - Date.parse(b.offer!.endsAt));
     const featuredCourses = paid.filter((c) => c.isFeatured && c.offer === null);
     const paidCourses = paid.filter((c) => !c.isFeatured && c.offer === null);
-    const highlightedCount = offerCourses.length + featuredCourses.length;
+    const highlightedCount = offerCourses.length + featuredCourses.length + bundles.length;
 
     return (
         <>
@@ -50,6 +52,7 @@ export default async function CoursesPage() {
                         </div>
                     ) : (
                         <>
+                        <BundleSection bundles={bundles} />
                         <CourseHighlightSection kind="offers" courses={offerCourses} />
                         <CourseHighlightSection kind="featured" courses={featuredCourses} />
                         <div className={`grid grid-cols-1 gap-10 items-start ${offers.length > 0 ? "lg:grid-cols-[400px_minmax(0,1fr)]" : ""}`}>

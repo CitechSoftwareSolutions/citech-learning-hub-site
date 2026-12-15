@@ -115,12 +115,8 @@ export function RegisterForm({ courseItem }: Props) {
   const [savedRegistrationId, setSavedRegistrationId] = useState<string | null>(regIdParam || null);
   const [savingStep2, setSavingStep2] = useState(false);
 
-  // Maximum date for DOB (must be at least 18 years old)
-  const maxDobDate = useMemo(() => {
-    const d = new Date();
-    d.setFullYear(d.getFullYear() - 18);
-    return d.toISOString().split("T")[0];
-  }, []);
+  // Latest date of birth: today (students of any age can register)
+  const maxDobDate = useMemo(() => new Date().toISOString().split("T")[0], []);
 
   // Pre-load registration if regId is in URL (e.g. returning to pay later)
   useEffect(() => {
@@ -231,17 +227,15 @@ export function RegisterForm({ courseItem }: Props) {
       e.phone = "Please enter a valid international mobile number (e.g. +44 7700 900077)";
     }
 
-    // Date of Birth validation (Must be at least 18 years old)
+    // Date of Birth: any real date in the past
     if (!dob.trim()) {
       e.dob = "Date of birth is required";
     } else {
       const birthDate = new Date(dob);
-      const minAgeDate = new Date();
-      minAgeDate.setFullYear(minAgeDate.getFullYear() - 18);
-      if (isNaN(birthDate.getTime())) {
+      if (isNaN(birthDate.getTime()) || birthDate.getFullYear() < 1900) {
         e.dob = "Please select a valid date of birth (YYYY-MM-DD)";
-      } else if (birthDate > minAgeDate) {
-        e.dob = "Candidate must be at least 18 years of age";
+      } else if (birthDate > new Date()) {
+        e.dob = "Date of birth cannot be in the future";
       }
     }
 
@@ -887,11 +881,11 @@ export function RegisterForm({ courseItem }: Props) {
                   </div>
                 </div>
 
-                {/* Country (Custom UISelect) & Date of Birth (Custom UIDatePicker, 18+ required) */}
+                {/* Country (Custom UISelect) & Date of Birth (Custom UIDatePicker) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div id="field-country" className="relative z-30">
                     <UISelect
-                      label="Country of Residence / Practice"
+                      label="Country of Residence"
                       required
                       searchable
                       searchPlaceholder="Search country..."
@@ -920,7 +914,6 @@ export function RegisterForm({ courseItem }: Props) {
                         clearError("dob");
                       }}
                       error={errors.dob}
-                      helperText="Candidate must be at least 18 years of age."
                     />
                   </div>
                 </div>
@@ -928,7 +921,7 @@ export function RegisterForm({ courseItem }: Props) {
                 {/* Address */}
                 <div className="relative z-10">
                   <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                    Address / Clinic Location
+                    Address / City
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
