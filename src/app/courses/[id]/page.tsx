@@ -10,6 +10,7 @@ import { RegisterButton } from "@/components/RegisterButton";
 import { OfferCountdown } from "@/components/OfferCountdown";
 import { CourseCoverImage } from "@/components/CourseCoverImage";
 import { savingPercent } from "@/lib/fees";
+import { categoryHref, findCategory } from "@/data/courseCategories";
 
 interface PageProps {
     params: Promise<{
@@ -52,6 +53,7 @@ export default async function CoursePage({ params }: PageProps) {
     }
 
     const course = lookup.course;
+    const category = findCategory(course.category);
 
     return (
         <>
@@ -80,6 +82,14 @@ export default async function CoursePage({ params }: PageProps) {
                         </Link>
                         <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight text-white mb-5 max-w-4xl">{course.title}</h1>
                         <div className="flex flex-wrap gap-2.5">
+                            {category && (
+                                <Link
+                                    href={categoryHref(category)}
+                                    className="inline-flex items-center rounded-full bg-white px-3 py-1 text-sm font-bold text-brand-800 shadow-sm transition-colors hover:bg-brand-50"
+                                >
+                                    {category.label}
+                                </Link>
+                            )}
                             {course.isFree && (
                                 <span className="inline-flex items-center rounded-full bg-rose-600 px-3 py-1 text-sm font-bold text-white shadow-sm">
                                     <Gift className="h-4 w-4 mr-2" />

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import Logo from "@/app/logo.png";
 import Image from "next/image";
 import { SITE } from "@/lib/site";
+import { CoursesMenu, CoursesMenuMobile, useCourseMenu } from "@/components/CoursesMenu";
 
 const LMS_URL = SITE.lmsUrl;
 
@@ -26,6 +27,7 @@ export function Navbar() {
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
     const accountRef = useRef<HTMLDivElement>(null);
     const pathname = usePathname();
+    const menuCourses = useCourseMenu();
     const { data: session, status } = useSession();
 
     const toggleMenu = () => setIsOpen(!isOpen);
@@ -80,21 +82,25 @@ export function Navbar() {
 
                         {/* Desktop navigation */}
                         <div className="hidden items-center gap-1 xl:flex">
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
-                                    aria-current={isActive(link.href) ? "page" : undefined}
-                                    className={cn(
-                                        "relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors",
-                                        isActive(link.href)
-                                            ? "text-brand-700 bg-brand-50"
-                                            : "text-ink-600 hover:text-ink-900 hover:bg-ink-50"
-                                    )}
-                                >
-                                    {link.label}
-                                </Link>
-                            ))}
+                            {navLinks.map((link) =>
+                                link.href === "/courses" ? (
+                                    <CoursesMenu key={link.href} courses={menuCourses} active={isActive(link.href)} />
+                                ) : (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        aria-current={isActive(link.href) ? "page" : undefined}
+                                        className={cn(
+                                            "relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors",
+                                            isActive(link.href)
+                                                ? "text-brand-700 bg-brand-50"
+                                                : "text-ink-600 hover:text-ink-900 hover:bg-ink-50"
+                                        )}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                )
+                            )}
                         </div>
 
                         <div className="hidden items-center gap-2 xl:flex">
@@ -190,24 +196,28 @@ export function Navbar() {
 
                 {/* Mobile navigation */}
                 {isOpen && (
-                    <div className="border-t border-ink-100 bg-white xl:hidden">
+                    <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-ink-100 bg-white xl:hidden">
                         <div className="container mx-auto flex flex-col gap-1 px-4 py-4 sm:px-6">
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
-                                    aria-current={isActive(link.href) ? "page" : undefined}
-                                    className={cn(
-                                        "rounded-xl px-4 py-3 text-sm font-semibold transition-colors",
-                                        isActive(link.href)
-                                            ? "bg-brand-50 text-brand-700"
-                                            : "text-ink-700 hover:bg-ink-50"
-                                    )}
-                                    onClick={() => setIsOpen(false)}
-                                >
-                                    {link.label}
-                                </Link>
-                            ))}
+                            {navLinks.map((link) =>
+                                link.href === "/courses" ? (
+                                    <CoursesMenuMobile key={link.href} courses={menuCourses} active={isActive(link.href)} onNavigate={() => setIsOpen(false)} />
+                                ) : (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        aria-current={isActive(link.href) ? "page" : undefined}
+                                        className={cn(
+                                            "rounded-xl px-4 py-3 text-sm font-semibold transition-colors",
+                                            isActive(link.href)
+                                                ? "bg-brand-50 text-brand-700"
+                                                : "text-ink-700 hover:bg-ink-50"
+                                        )}
+                                        onClick={() => setIsOpen(false)}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                )
+                            )}
                             <Link
                                 href={LMS_URL}
                                 className="mt-2 flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-800"
@@ -260,21 +270,21 @@ export function Navbar() {
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-1 gap-2">
-                                        <Link
-                                            href="/login"
-                                            onClick={() => setIsOpen(false)}
-                                            className="rounded-xl border border-ink-200 px-4 py-3 text-center text-sm font-semibold text-ink-800 hover:bg-ink-50"
-                                        >
-                                            Log in
-                                        </Link>
-                                    </div>
-                                )}
+                                        <div className="grid grid-cols-1 gap-2">
+                                            <Link
+                                                href="/login"
+                                                onClick={() => setIsOpen(false)}
+                                                className="rounded-xl border border-ink-200 px-4 py-3 text-center text-sm font-semibold text-ink-800 hover:bg-ink-50"
+                                            >
+                                                Log in
+                                            </Link>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                )}
-            </nav>
-        </header>
-    );
-}
+                    )}
+                </nav>
+            </header>
+        );
+    }

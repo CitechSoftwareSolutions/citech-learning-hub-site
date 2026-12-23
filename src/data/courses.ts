@@ -1,3 +1,5 @@
+import type { CourseCategory } from "@/data/courseCategories";
+
 // The course catalogue (names, descriptions, prices, featured flag and limited-time offers) comes from the
 // CITech LMS — see src/lib/citech.ts. This file holds only what CITech does
 // not: the institute's own videos and brochures, attached to CITech courses.
@@ -54,6 +56,8 @@ export interface Course {
     description: string;
     duration: string;
     level: string;
+    /** Who the course is for; null when the LMS has not set one */
+    category: CourseCategory | null;
     instructor: string | null;
     /** Free CITech courses are shown as offers and joined on the LMS */
     isFree: boolean;

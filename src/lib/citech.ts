@@ -6,6 +6,7 @@
 //   LMS_BACKEND_URL  the LMS backend API (see src/lib/lms.ts)
 
 import { courseContent, toCourseId, parseCourseId, type Course, type CourseFee, type CourseOffer } from "@/data/courses";
+import { toCourseCategory } from "@/data/courseCategories";
 import { lmsFetch, lmsOrigin } from "@/lib/lms";
 
 
@@ -32,6 +33,8 @@ interface PublicCourse {
     courseName: string;
     synopsis: string;
     level: string | null;
+    /** Absent on catalogues from before categories existed */
+    category?: string | null;
     instructor: string | null;
     deliveryModes: string[];
     whoCanApply: string[];
@@ -195,6 +198,7 @@ function toCourse(course: PublicCourse, backendOrigin: string): Course {
         description: course.synopsis,
         duration: `${course.durationWeeks} ${course.durationWeeks === 1 ? "week" : "weeks"}`,
         level: course.level || (course.isFree ? "Free Course" : "Course"),
+        category: toCourseCategory(course.category),
         instructor: course.instructor,
         isFree: course.isFree,
         isFeatured: course.isFeatured === true,
